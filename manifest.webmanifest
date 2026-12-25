@@ -1,0 +1,17 @@
+{
+ "name": "Capybara Buchstaben",
+ "short_name": "Capybara",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff0cf",
+ "theme_color": "#ffcf8a",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
