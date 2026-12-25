@@ -1,4 +1,4 @@
-const C = 'capybara-0e22e185';
+const C = 'capybara-b16c9c41';
 const FILES = ['./', 'index.html', 'icon.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));

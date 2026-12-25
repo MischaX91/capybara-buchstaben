@@ -39,7 +39,7 @@ button:focus-visible{outline:5px solid #fff;outline-offset:3px}
 .dance{animation:dance .7s ease-in-out infinite alternate}
 @keyframes dance{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-8%)}}
 .v{position:absolute;inset:0;display:none}
-body[data-v=start] #start,body[data-v=home] #home,body[data-v=grid] #grid,body[data-v=draw] #draw,body[data-v=bye] #bye,body[data-v=voice] #voice,body[data-v=cook] #cook,body[data-v=kit] #kit{display:flex}
+body[data-v=start] #start,body[data-v=home] #home,body[data-v=grid] #grid,body[data-v=draw] #draw,body[data-v=bye] #bye,body[data-v=voice] #voice,body[data-v=cook] #cook,body[data-v=kit] #kit,body[data-v=camp] #camp,body[data-v=war] #war{display:flex}
 #start,#home,#bye{flex-direction:column;align-items:center;justify-content:flex-start;padding:max(9vh,64px) 16px 0;gap:2.5vh;text-align:center}
 h1{margin:0;font-size:clamp(36px,9vw,64px);line-height:1.02}
 .night h1{color:#fff6d6}
@@ -55,14 +55,16 @@ h1{margin:0;font-size:clamp(36px,9vw,64px);line-height:1.02}
 .sign:nth-child(2){background:#fff0d9}
 .sign b{display:block;font-weight:600}
 .sign:first-child b{color:#1f858c}.sign:nth-child(2) b{color:#d9650a}
-.signs{flex-wrap:wrap}.sign{min-width:40%}#koch{flex:0 0 100%;max-width:598px;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 18px 12px;font-size:clamp(36px,9vw,64px)}#koch .c{width:min(32%,170px)}#koch b{color:#c0392b}
+.signs{flex-wrap:wrap}.sign{min-width:40%}#koch,#krieg{flex:1 1 40%;font-size:clamp(30px,8.400vw,58px)}#koch b{color:#c0392b}#krieg{background:#eef0d6}#krieg b{color:#55702c}
+#wb{flex:1;min-height:0;width:min(100%,1120px);border-radius:36px;box-shadow:0 9px 0 #d9b98a;touch-action:none;display:block;background:#7fbe4e}
+.wave1{animation:dance .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 100%}#wnext[hidden]{display:none}
 #bar{position:absolute;z-index:5;top:12px;left:12px;right:12px;display:flex;gap:10px;pointer-events:none}
 .ic{pointer-events:auto;width:58px;height:58px;border-radius:50%;background:#fffaf0;box-shadow:0 5px 0 #d9b98a;display:grid;place-items:center}
 .ic svg{width:32px;height:32px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #snd{margin-left:auto}
 #snd.off .wv{display:none}#snd:not(.off) .no{display:none}
 body[data-v=start] #hm,body[data-v=home] #hm,body[data-v=start] #moon,body[data-v=bye] #moon,body[data-v=bye] #hm{display:none}
-#grid,#cook{flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:88px 14px 40px;-webkit-overflow-scrolling:touch}
+#grid,#cook,#camp{flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:88px 14px 40px;-webkit-overflow-scrolling:touch}
 #ch{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #lv,#ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,760px);margin-bottom:44px;flex:none}
 .l{border-radius:26px;background:#fffaf0;box-shadow:0 7px 0 #d9b98a;padding:10px 4px 12px;font-size:clamp(14px,4vw,20px);line-height:1.1}
@@ -75,7 +77,7 @@ body[data-v=start] #hm,body[data-v=home] #hm,body[data-v=start] #moon,body[data-
 .t.ok{background:#ffe0b0;box-shadow:0 7px 0 #dc9a45}
 .t .c{position:absolute;width:62%;left:19%;top:-25%}
 .t span{display:block;padding-top:14px}
-#draw,#kit{flex-direction:column;align-items:center;padding:80px 12px 12px}
+#draw,#kit,#war{flex-direction:column;align-items:center;padding:80px 12px 12px}
 #board,#kb{flex:1;min-height:0;width:min(100%,720px);background:#fffaf0;border-radius:36px;box-shadow:0 9px 0 #d9b98a;touch-action:none;display:block}
 #foot,#kfoot{height:clamp(84px,17vh,150px);width:min(100%,720px);flex:none;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 #foot .c,#kfoot .c{width:auto;height:100%}
@@ -107,12 +109,12 @@ body:not([data-l="1"]) #foot .c+.c{display:none}
 @keyframes way{from{stroke-dashoffset:var(--n)}to{stroke-dashoffset:0}}
 .nudge{animation:pulse 1s ease-in-out infinite}
 #yes{width:clamp(84px,24vw,120px);animation:pop .5s}#yes[hidden]{display:none}
-#stars{display:flex;gap:10px}#stars[hidden]{display:none}
-#stars svg{width:clamp(52px,14vw,76px);fill:#ffc42e;stroke:#c98500;stroke-width:1.2;stroke-linejoin:round;animation:pop .5s}
-#stars .off{fill:#e8d9bb;stroke:#cbb68c}
-#win,#kwin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:76px 14px 20px;background:rgba(255,240,207,.94);text-align:center;z-index:3}
-#win.on,#kwin.on{display:flex}
-#win p,#kwin p{margin:0;font-size:clamp(34px,9vw,60px);line-height:1.05}
+#stars,#wstars{display:flex;gap:10px}#stars[hidden]{display:none}
+#stars svg,#wstars svg{width:clamp(52px,14vw,76px);fill:#ffc42e;stroke:#c98500;stroke-width:1.2;stroke-linejoin:round;animation:pop .5s}
+#stars .off,#wstars .off{fill:#e8d9bb;stroke:#cbb68c}
+#win,#kwin,#wwinp{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:76px 14px 20px;background:rgba(255,240,207,.94);text-align:center;z-index:3}
+#win.on,#kwin.on,#wwinp.on{display:flex}
+#win p,#kwin p,#wwinp p{margin:0;font-size:clamp(34px,9vw,60px);line-height:1.05}
 #win .one{width:min(70vw,38vh,340px)}
 #cnt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(100%,640px)}
 #cnt div{position:relative;width:min(29%,118px);animation:pop .4s}
@@ -146,14 +148,14 @@ body[data-v=voice] #moon{display:none}#cut,#own-n{scroll-margin-top:84px}
 #cut{background:#fffaf0;border-radius:28px;padding:16px;margin-bottom:14px}#cut[hidden],#voice [hidden]{display:none}
 #cuts div{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid #ecd9b5}#cuts span{flex:1}
 @media (min-height:521px){#home{padding-top:max(9vh,92px)}}
-#dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:34px 14px;width:min(100%,760px)}
+#dishes,#camps{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:34px 14px;width:min(100%,760px)}
 .dt{aspect-ratio:auto;font-size:18px;line-height:1.1;padding:14px 8px 14px}.dt>svg:first-child{display:block;width:100%}.dt em{display:block;font-style:normal;margin-top:8px}
 .t.dt .c{width:44%;left:56%;top:-30px}.shut>svg:first-child{opacity:.3}.dt .lock{position:absolute;width:64px;left:calc(50% - 32px);top:27%}
-#kdish svg{display:block;width:min(74vw,40vh,360px);animation:pop .5s}#kcapy{display:flex;justify-content:center;gap:6px;width:min(90%,420px)}#kcapy .c{width:30%}
+#kdish svg{display:block;width:min(74vw,40vh,360px);animation:pop .5s}#kcapy,#wteam{display:flex;justify-content:center;gap:6px;width:min(90%,420px)}#kcapy .c,#wteam .c{width:30%}
 .kd{cursor:grab}.fly{transition:transform .28s ease-out}.pp{animation:pop .35s;transform-box:fill-box;transform-origin:center}
 .shake{animation:bad .35s}.flip{animation:flip .5s}@keyframes flip{from{transform:translateY(-40px) scaleY(-1)}}
 #kb .nudge{transform-box:fill-box;transform-origin:center}.flow{animation:flow .5s linear infinite}@keyframes flow{from{stroke-dashoffset:50}}
-@media (max-height:520px){#koch{flex:1 1 30%;min-width:0;flex-direction:column;gap:0;font-size:34px}.signs{flex-wrap:nowrap}.sign{min-width:0}#koch .c{width:min(100%,130px)}#kwin{padding:10px;gap:6px}#kcapy{display:none}#kdish svg{width:44vh}#start,#home,#bye{padding-top:14px;gap:8px}.big{width:min(40vw,36vh)}h1{font-size:34px}#draw,#kit{padding:12px 80px 8px}#foot,#kfoot{display:none}.play{width:76px;height:76px}.tool{width:58px;height:58px}#rub{left:10px}#wipe{left:10px;bottom:90px}#fin{right:10px}.sign{font-size:52px}}
+@media (max-height:520px){.signs{width:min(100%,560px);gap:12px}#koch,#krieg{flex:1;font-size:30px}.signs{flex-wrap:nowrap}.sign{min-width:0}.signs .sign{font-size:30px;padding:8px 8px 12px}#kwin,#wwinp{padding:10px;gap:6px}#war{padding:8px 78px!important}#kcapy{display:none}#kdish svg{width:44vh}#start,#home,#bye{padding-top:14px;gap:8px}.big{width:min(40vw,36vh)}h1{font-size:34px}#draw,#kit{padding:12px 80px 8px}#foot,#kfoot{display:none}.play{width:76px;height:76px}.tool{width:58px;height:58px}#rub{left:10px}#wipe{left:10px;bottom:90px}#fin{right:10px}.sign{font-size:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:0s!important;animation-iteration-count:1!important}.w{animation:none;left:var(--x)}#nap b{opacity:1}}
 </style>
 </head>
@@ -188,6 +190,7 @@ body[data-v=voice] #moon{display:none}#cut,#own-n{scroll-margin-top:84px}
       <button class="sign" id="abc" aria-label="Buchstaben malen"></button>
       <button class="sign" id="num" aria-label="Zahlen malen"></button>
       <button class="sign" id="koch" aria-label="Kochen"></button>
+      <button class="sign" id="krieg" aria-label="Kapi-Kampf"></button>
     </div>
   </section>
   <section class="v" id="grid">
@@ -229,6 +232,21 @@ body[data-v=voice] #moon{display:none}#cut,#own-n{scroll-margin-top:84px}
       <div class="go">
         <button class="ic" id="kagain" aria-label="Noch einmal kochen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
         <button class="play" id="knext" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M13 4.6a1 1 0 0 1 1.6-.8l8 7.4a1 1 0 0 1 0 1.6l-8 7.4a1 1 0 0 1-1.6-.8V15H3a1.5 1.5 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 3 9h10Z"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="v" id="camp">
+    <div id="camps"></div>
+  </section>
+  <section class="v" id="war">
+    <svg id="wb" viewBox="0 0 520 340" role="img" aria-label="Spielfeld mit zwei Capybara-Teams"></svg>
+    <div id="wwinp">
+      <p id="wname"></p>
+      <div id="wstars"></div>
+      <div id="wteam"></div>
+      <div class="go">
+        <button class="ic" id="wagain" aria-label="Noch einmal spielen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+        <button class="play" id="wnext" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M13 4.6a1 1 0 0 1 1.6-.8l8 7.4a1 1 0 0 1 0 1.6l-8 7.4a1 1 0 0 1-1.6-.8V15H3a1.5 1.5 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 3 9h10Z"/></svg></button>
       </div>
     </div>
   </section>
@@ -281,10 +299,10 @@ const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Capybara ---------- */
-const FUR = [['#b27a48','#94602f','#c99260'],['#a06a3c','#834f26','#ba8452'],['#c48c58','#a56f3e','#d9a876']];
+const FUR = [['#b27a48','#94602f','#c99260'],['#a06a3c','#834f26','#ba8452'],['#c48c58','#a56f3e','#d9a876'],['#8b9a50','#6a7a3a','#aab96f'],['#92804f','#705f36','#b3a070']];
 const orange = '<g><circle cx="146" cy="-2" r="15" fill="#ff8a1f"/><path d="M134 5a15 15 0 0 0 26-2 18 18 0 0 1-26 2Z" fill="#e06d08"/><path d="M146-16q8-9 15-3-8 7-15 3Z" fill="#4f9a3a"/></g>';
 const chef = '<g><path d="M128 14L126-2Q112-6 116-18Q121-29 133-25Q142-37 154-28Q168-33 173-21Q177-8 164-3L163 15Q146 9 128 14Z" fill="#fff" stroke="#d9b98a" stroke-width="3" stroke-linejoin="round"/><path d="M128 14L127 3Q146-2 164 4L163 15Q146 9 128 14Z" fill="#e6dcc8"/></g>';
-function inner({fur = 0, top = '', sleep = false} = {}) {
+function inner({fur = 0, top = '', sleep = false, mid = '', on = ''} = {}) {
   const [a, b, c] = FUR[fur];
   const hat = top === 'o' ? orange : top === 'k' ? chef : top ? `<text x="146" y="12" font-size="46" text-anchor="middle">${top}</text>` : '';
   const legs = sleep ? '' : `<g fill="${b}"><rect class="l2" x="52" y="98" width="19" height="40" rx="9"/><rect class="l1" x="122" y="98" width="19" height="40" rx="9"/></g>
@@ -295,12 +313,12 @@ function inner({fur = 0, top = '', sleep = false} = {}) {
     <path d="M24 90C20 50 58 32 100 34C134 35 154 48 156 78C157 110 132 121 90 121C48 121 27 114 24 90Z" fill="${a}"/>
     <path d="M26 96C32 115 52 121 90 121C130 121 154 111 156 82C142 104 112 109 82 108C56 107 36 104 26 96Z" fill="${b}"/>
     <path d="M46 56C58 44 78 40 98 41" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>
-    <ellipse cx="132" cy="20" rx="8" ry="10" fill="${b}"/><ellipse cx="133" cy="22" rx="4" ry="6" fill="#e0a58a"/>
+    ${mid}<ellipse cx="132" cy="20" rx="8" ry="10" fill="${b}"/><ellipse cx="133" cy="22" rx="4" ry="6" fill="#e0a58a"/>
     <path d="M116 42C118 24 138 15 158 18C176 20 193 25 194 42C195 60 190 72 176 74C158 78 136 79 124 69C116 62 115 52 116 42Z" fill="${a}"/>
     <path d="M174 22C188 25 194 32 194 44C195 60 189 72 176 74C170 75 168 70 168 62C169 46 168 34 174 22Z" fill="${b}"/>
     <ellipse cx="187" cy="35" rx="3.500" ry="4.500" fill="#3a2010"/>
     <path d="M190 56Q181 64 171 58" fill="none" stroke="#3a2010" stroke-width="3.500" stroke-linecap="round"/>
-    <ellipse cx="160" cy="55" rx="8" ry="5.500" fill="#f0957a" opacity=".75"/>${eye}${hat}</g>`;
+    <ellipse cx="160" cy="55" rx="8" ry="5.500" fill="#f0957a" opacity=".75"/>${eye}${on}${hat}</g>`;
 }
 const capy = (o = {}) => `<svg class="c ${o.cls || ''}" viewBox="0 -36 200 184" aria-hidden="true">${inner(o)}</svg>`;
 
@@ -430,7 +448,7 @@ level(lv);
 const later = (f, ms) => timers.push(setTimeout(f, ms));
 function show(v) {
   timers.forEach(clearTimeout); timers = [];
-  $('win').classList.remove('on'); $('kwin').classList.remove('on');
+  $('win').classList.remove('on'); $('kwin').classList.remove('on'); $('wwinp').classList.remove('on');
   document.body.dataset.v = v;
   document.body.classList.toggle('night', v === 'bye');
   $('walk').style.display = v === 'bye' ? 'none' : '';
@@ -998,7 +1016,7 @@ const BOOK = [
 
 /* ---------- Kochen: Ablauf ---------- */
 const COOK = {
-  wasm: 'Was machen wir? Malen oder kochen?', kwahl: 'Was möchtest du kochen?', kzu: 'Koch erst das Rezept davor!',
+  wasm: 'Was machen wir? Such dir ein Spiel aus!', kwahl: 'Was möchtest du kochen?', kzu: 'Koch erst das Rezept davor!',
   kpick: 'Hol die Zutaten vom Zettel!', knein: 'Das brauchen wir nicht.', kwash: 'Erst waschen! Rubbel den Schmutz weg.',
   kcut: 'Schneide an den Linien!', kkorb: 'Und jetzt in den Korb!', ktopf: 'Und jetzt in den Topf!', kschuessel: 'Alles in die Schüssel!',
   kstir: 'Rühr im Kreis!', kherd: 'Herd an! Das machen wir nur mit einem Erwachsenen.', kofen: 'Ab in den Ofen! Das machen wir nur mit einem Erwachsenen.',
@@ -1339,6 +1357,205 @@ $('dishes').onclick = e => { const b = e.target.closest('.t'); if (!b) return; i
 $('kagain').onclick = () => kstart(K.c, K.i);
 $('knext').onclick = () => { const {c, i} = K; if (i + 1 < BOOK[c].list.length) kstart(c, i + 1); else cook((c + 1) % BOOK.length); };
 
+/* ---------- Kapi-Kampf: zwei Tarn-Teams mit Steinschleudern ----------
+   Beide Seiten folgen denselben Regeln. Seite 0 spielt das Kind, Seite 1 der Computer (wthink). */
+const CAMO = [['#5f7a35', '#3f5524', '#a3b368'], ['#7c6438', '#54421f', '#b89f63']];
+function soldier(t, o = {}) {
+  const [a, b, c] = CAMO[t], spots = `<g opacity=".8"><path d="M36 70Q34 52 52 54Q66 50 66 64Q70 78 54 78Q40 82 36 70Z" fill="${b}"/><path d="M92 46Q104 38 116 46Q126 56 112 62Q94 64 92 46Z" fill="${b}"/><path d="M104 88Q112 76 128 82Q144 90 130 100Q108 106 104 88Z" fill="${b}"/><path d="M44 98Q56 90 68 100Q66 114 52 110Q42 108 44 98Z" fill="${c}"/><path d="M118 66Q130 62 134 72Q128 82 118 76Z" fill="${c}"/><path d="M134 58Q142 54 146 62Q144 72 136 68Z" fill="${b}"/></g>`;
+  const sash = `<path d="M74 37Q66 78 78 120L96 121Q84 78 92 34Z" fill="${a}" stroke="${b}" stroke-width="2.500"/><path d="M75 52L87 48L86 60L74 66ZM76 84L87 78L90 92L78 98ZM84 108L93 104L95 117L82 118Z" fill="${b}"/><path d="M80 68L87 66L86 74L78 77Z" fill="${c}"/>`;
+  const band = `<path d="M119 40L96 28L101 41L91 53L119 46Z" fill="${b}"/><path d="M116 45Q119 18 157 16Q182 17 191 28L193 37Q178 27 157 27Q130 29 116 45Z" fill="${a}" stroke="${b}" stroke-width="2.500" stroke-linejoin="round"/><path d="M126 27L137 21L138 29L127 35ZM152 17L165 17L161 27L151 27ZM177 21L187 25L186 31L177 28Z" fill="${b}"/><path d="M141 20L149 18L148 27L141 28Z" fill="${c}"/>`;
+  return inner({fur: 3 + t, sleep: o.sleep, mid: spots + sash, on: band});
+}
+const scapy = (t, cls = '') => `<svg class="c ${cls}" viewBox="0 -36 200 184" aria-hidden="true">${soldier(t)}</svg>`;
+const sling = (t, px = 0, py = 0, load = false) => `<path d="M-11-25L${px} ${py}" stroke="#3a2010" stroke-width="3" stroke-linecap="round"/><path d="M0 24V3M0 5Q-11 0-11-25M0 5Q11 0 11-25" fill="none" stroke="#6b431f" stroke-width="7" stroke-linecap="round"/><path d="M0 22V10" stroke="${CAMO[t][0]}" stroke-width="8" stroke-linecap="round"/><path d="M11-25L${px} ${py}" stroke="#3a2010" stroke-width="3" stroke-linecap="round"/>${load ? `<g transform="translate(${px} ${py})">${STONE}</g>` : ''}`;
+const STONE = '<path d="M-8 1Q-9-7-1-8Q8-8 9 0Q8 8 0 8Q-7 8-8 1Z" fill="#8b98a0"/><path d="M9 0Q8 8 0 8Q-5 8-7 4Q3 6 6-5Q9-3 9 0Z" fill="#66747c"/>';
+/* Verstecke: unten in der Mitte verankert, etwa 70 breit und 54 hoch */
+const HIDE = {
+  busch: '<ellipse rx="37" ry="6" opacity=".16"/><path d="M-36-1Q-44-16-32-24Q-34-42-16-43Q-6-58 9-49Q27-52 29-34Q43-28 36-1Z" fill="#4f9a3a"/><path d="M36-1Q43-28 29-34Q30-14 8-10Q-14-6-36-1Z" fill="#3b7c2b"/><path d="M-24-22q5-8 11-4M-4-36q6-7 12-1M12-20q5-7 11-2" fill="none" stroke="#86c46a" stroke-width="4" stroke-linecap="round"/>',
+  stein: '<ellipse rx="38" ry="6" opacity=".16"/><path d="M-36 0Q-40-22-26-34Q-14-54 8-51Q29-47 33-25Q39-12 36 0Z" fill="#9aa6ac"/><path d="M36 0Q39-12 33-25Q30-44 14-50Q24-24 4-12Q-10-4-36 0Z" fill="#75838a"/><path d="M-22-28Q-16-41-3-44" fill="none" stroke="#c9d2d6" stroke-width="5" stroke-linecap="round"/><path d="M-34-2Q-26-10-18-2Z" fill="#4f9a3a"/>',
+  holz: '<ellipse rx="40" ry="6" opacity=".16"/><g stroke="#6b431f" stroke-width="2.500"><rect x="-38" y="-19" width="76" height="19" rx="9.500" fill="#a0662c"/><rect x="-35" y="-37" width="70" height="19" rx="9.500" fill="#b9793a"/><rect x="-30" y="-54" width="60" height="18" rx="9" fill="#a0662c"/></g><g fill="#f0c98f" stroke="#6b431f" stroke-width="2"><circle cx="-28" cy="-9.500" r="7"/><circle cx="-25" cy="-27.500" r="7"/><circle cx="-21" cy="-45" r="6.500"/></g>',
+  sack: '<ellipse rx="40" ry="6" opacity=".16"/><g stroke="#8a7442" stroke-width="2.500"><path d="M-38-9Q-38-19-28-19H-8Q0-19 0-9T-8 0H-28Q-38 0-38-9ZM0-9Q0-19 9-19H29Q38-19 38-9T29 0H9Q0 0 0-9Z" fill="#c9b176"/><path d="M-20-27Q-20-37-10-37H11Q20-37 20-27T11-18H-10Q-20-18-20-27Z" fill="#d9c48d"/><path d="M-37-27Q-37-37-29-37H-20V-18H-29Q-37-18-37-27ZM37-27Q37-37 29-37H20V-18H29Q37-18 37-27Z" fill="#b89f63"/><path d="M-30-45Q-30-54-20-54H-6Q1-54 1-45T-6-36H-20Q-30-36-30-45ZM1-45Q1-54 9-54H21Q30-54 30-45T21-36H9Q1-36 1-45Z" fill="#c9b176"/></g>',
+  heu: '<ellipse rx="38" ry="6" opacity=".16"/><rect x="-36" y="-52" width="72" height="52" rx="9" fill="#e9b93f"/><path d="M12-52H27Q36-52 36-43V-9Q36 0 27 0H4Q22-20 12-52Z" fill="#c9962a"/><path d="M-20-52V0M18-52V0" stroke="#a0662c" stroke-width="4"/><path d="M-10-40h14M-4-28h16M-12-14h13M24-34h7M-31-24h6" stroke="#fbe08a" stroke-width="3.500" stroke-linecap="round"/>'
+};
+/* n Gegner, hp Treffer je Gegner, up wie lange sie draußen sind, gap Pause zwischen Schüssen, err wie weit sie daneben zielen */
+const CAMP = [
+  {n: 1, hp: 2, up: 3.400, gap: 6.500, err: 70, c: ['busch']}, {n: 2, hp: 1, up: 3, gap: 5.500, err: 60, c: ['busch', 'stein']},
+  {n: 2, hp: 2, up: 2.800, gap: 4.800, err: 50, c: ['holz', 'busch']}, {n: 3, hp: 1, up: 2.600, gap: 4.400, err: 44, c: ['heu', 'busch', 'heu']},
+  {n: 3, hp: 2, up: 2.500, gap: 4, err: 38, c: ['stein', 'holz', 'busch']}, {n: 3, hp: 2, up: 2.200, gap: 3.500, err: 32, c: ['sack', 'heu', 'stein']},
+  {n: 3, hp: 3, up: 2.100, gap: 3.100, err: 26, c: ['holz', 'sack', 'holz']}, {n: 3, hp: 3, up: 1.900, gap: 2.700, err: 20, c: ['sack', 'sack', 'sack']}
+];
+const WAR = {
+  wahl2: 'Such dir ein Level aus!', wlos: 'Tipp auf ein Kapi vom braunen Team, wenn es rausguckt! Dein Kapi schießt dann.', wnur: 'Das ist nur ein Spiel. In echt schießen wir nie auf andere.',
+  wweg: 'Es hat sich versteckt! Warte, bis es rausguckt.', wtreff: 'Getroffen!', waua: 'Autsch! Schnell verstecken.', wwin: 'Gewonnen! Dein Team ist super!', wlose: 'Oh, das war knapp! Probier es noch mal.', wzu: 'Schaff erst das Level davor!'
+};
+PACK.kampf = ['Kampf', Object.keys(WAR)]; Object.assign(TXT, WAR);
+let W = null; const wfail = {}; /* nach jeder Niederlage wird das Level leichter */
+const WG = 430, LANE = [[128, 236], [58, 274], [122, 322]];
+const wopen = i => !i || done['w:' + i] || done['w:' + (i + 1)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function camp() {
+  W = null; show('camp');
+  $('camps').innerHTML = CAMP.map((l, i) => `<button class="t dt ${done['w:' + (i + 1)] ? 'ok' : ''} ${wopen(i) ? '' : 'shut'}" data-i="${i}" aria-label="Level ${i + 1}${wopen(i) ? '' : ', noch zu'}"><svg viewBox="0 0 150 92" aria-hidden="true">${l.c.slice(0, l.n).map((k, j) => { const x = 75 + (j - (l.n - 1) / 2) * 42, y = 80 + (j % 2) * 6; return `<g transform="translate(${x + 14} ${y - 20}) scale(-.3 .3) translate(-96 -139)">${soldier(1)}</g><g transform="translate(${x - 8} ${y}) scale(.72)">${HIDE[k]}</g>`; }).join('')}</svg><em>Level ${i + 1}</em>${wopen(i) ? '' : LOCK}</button>`).join('');
+  $('camp').scrollTop = 0;
+}
+const LOCK = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3" fill="none" stroke="#4a2a14" stroke-width="2.600"/><rect x="4.500" y="10.500" width="15" height="11" rx="3" fill="#ff8a1f"/><circle cx="12" cy="16" r="1.900" fill="#4a2a14"/></svg>';
+function wstart(i) {
+  show('war'); const f = wfail[i] || 0, l = {...CAMP[i], gap: CAMP[i].gap * (1 + f * .35), err: CAMP[i].err * (1 + f * .35), up: CAMP[i].up * (1 + f * .15), hp: Math.max(1, CAMP[i].hp - (f >> 1))}, tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0L-4-40H4L6 0Z" fill="#8a5a26"/><path d="M0-112L34-62H20L42-28H-42L-20-62H-34Z" fill="#4c8a3c"/><path d="M0-112L34-62H20L42-28H6Q18-66 0-112Z" fill="#3a7130"/></g>`;
+  $('wb').innerHTML = `<rect x="-600" y="-500" width="1720" height="700" fill="#ffe2ae"/><circle cx="260" cy="58" r="30" fill="#fff6d6"/><path d="M-600 150Q-420 70-240 130T80 110T330 124T560 96T860 130T1120 110V600H-600Z" fill="#c9dc86"/><path d="M-600 176Q-300 130-60 160T300 158T620 150T1120 170V600H-600Z" fill="#a3cf68"/>
+    ${tree(-90, 186, .8)}${tree(26, 178, .62)}${tree(232, 172, .5)}${tree(286, 176, .6)}${tree(488, 180, .66)}${tree(600, 188, .8)}
+    <path d="M-600 190Q-200 172 60 186T460 184T1120 190V900H-600Z" fill="#7fbe4e"/><path d="M-600 262Q-100 244 200 264T700 256T1120 262V900H-600Z" fill="#74b445"/><path d="M196 214Q256 200 322 214T330 252Q262 268 200 250T196 214Z" fill="#58c7c2"/><path d="M222 226h34M274 240h30" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/><path d="M180 300q-3-10-8-14M184 300q1-12 6-17M344 296q-3-10-8-14M348 296q1-12 6-17" stroke="#4f9a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g id="wa"></g><g id="wp"></g><g id="ws" style="pointer-events:none"></g><g id="wf" style="pointer-events:none"></g>`;
+  W = {i, l, t: 0, end: false, men: [], stones: [], aims: new Map(), next: l.gap * .7, quiet: 0, shots: 0, idle: 0, told: 0, last: null};
+  const make = (side, j, hp, cover) => {
+    const [lx, y] = LANE[j], dir = side ? -1 : 1, x = side ? 520 - lx : lx;
+    return {side, dir, x, y, hp, max: hp, cover, o: 0, out: false, until: 0, cool: 0, wait: side ? rnd(.6, 2.200) + j * .7 : 0, hurt: 0, pull: null, load: 0, shake: 0};
+  };
+  for (let j = 0; j < 3; j++) W.men.push(make(0, j, 3, ['busch', 'holz', 'stein'][(j + i) % 3]));
+  const order = l.n === 1 ? [1] : l.n === 2 ? [0, 2] : [0, 1, 2];
+  order.forEach((j, n) => W.men.push(make(1, j, l.hp, l.c[n])));
+  for (const m of [...W.men].sort((a, b) => a.y - b.y)) {
+    m.el = put($('wa'), `<g><ellipse cx="${m.x}" cy="${m.y}" rx="30" ry="6" opacity=".14"/><g class="crate" transform="translate(${m.x} ${m.y})"><rect x="-24" y="-27" width="48" height="27" rx="4" fill="#b9793a" stroke="#7d4d1f" stroke-width="3"/><path d="M-22-14H22" stroke="#7d4d1f" stroke-width="3"/></g><g class="man"></g><g class="gun"></g><g class="hide" transform="translate(${m.x + 46 * m.dir} ${m.y + 3})"><g class="hs">${HIDE[m.cover]}</g></g><g class="hearts"></g></g>`);
+    m.man = m.el.querySelector('.man'); m.gun = m.el.querySelector('.gun'); m.hs = m.el.querySelector('.hs'); m.hearts = m.el.querySelector('.hearts');
+    m.man.innerHTML = `<g transform="scale(.4) translate(-96 -139)">${soldier(m.side)}</g>`; whearts(m); wdraw(m);
+  }
+  say(i ? WAR.wlos : `${WAR.wlos} ${WAR.wnur}`, ['wlos']);
+}
+function whearts(m) {
+  m.hearts.innerHTML = Array.from({length: m.max}, (_, j) => `<path transform="translate(${m.x + 46 * m.dir + (j - (m.max - 1) / 2) * 17} ${m.y + 13})" d="M0 6C-9 0-8-7-3-7Q-1-7 0-4Q1-7 3-7C8-7 9 0 0 6Z" fill="${j < m.hp ? '#e2432f' : '#fff'}" fill-opacity="${j < m.hp ? 1 : .6}" stroke="#fff" stroke-width="1.500"/>`).join('');
+}
+const wlive = s => W.men.filter(m => m.side === s && m.hp > 0);
+const wmuzzle = m => [m.x + 55 * m.dir, m.y - 68]; /* hier startet der Stein */
+const wbody = m => [m.x + 8 * m.dir, m.y - 54];
+function wdraw(m) {
+  const e = m.o * m.o * (3 - 2 * m.o), hid = 1 - e;
+  m.man.setAttribute('transform', `translate(${m.x + m.dir * (6 * e + (m.side ? 32 : 18) * hid)} ${m.y - 27 * e}) scale(${m.dir * (1 - .2 * hid)} ${1 - .3 * hid})${m.hurt > 0 ? ` rotate(${Math.sin(m.hurt * 30) * 9})` : ''}`);
+  m.el.querySelector('.crate').setAttribute('visibility', m.hp > 0 ? 'visible' : 'hidden');
+  if (e < .6 || m.hp <= 0) m.gun.innerHTML = '';
+  else {
+    const [gx, gy] = wmuzzle(m); let p = [-4 * m.dir, -16];
+    if (m.pull) { const d = Math.hypot(...m.pull) || 1, k = Math.min(24, d * .06 + 6); p = [-m.pull[0] / d * k, -18 - m.pull[1] / d * k]; }
+    m.gun.innerHTML = `<g transform="translate(${gx} ${gy + 17}) scale(.85)">${sling(m.side, p[0], p[1], m.pull || m.cool <= 0)}</g>`;
+  }
+  m.hs.setAttribute('transform', m.shake > 0 ? `rotate(${Math.sin(m.shake * 40) * 5})` : '');
+}
+/* Wurf so berechnen, dass der Stein bei q landet */
+function wsolve(m, q) {
+  const [x, y] = wmuzzle(m), T = Math.min(1.150, Math.max(.65, Math.hypot(q[0] - x, q[1] - y) / 330));
+  return [(q[0] - x) / T, (q[1] - y) / T - WG * T / 2];
+}
+function wfire(m, v) {
+  const [x, y] = wmuzzle(m);
+  W.stones.push({side: m.side, x, y, vx: v[0], vy: v[1], el: put($('ws'), `<g>${STONE}</g>`), a: 0});
+  m.cool = .9; m.pull = null; m.until = W.t + .65; if (!m.side) W.shots++;
+  tone(620, 0, .05, 'triangle', .12); tone(300, .04, .1, 'sine', .1);
+}
+function wpuff(x, y, c = '#e8d3a4') {
+  const g = put($('wf'), `<g transform="translate(${x} ${y})">${dot([[-9, 0], [0, -7], [9, -1], [1, 4]], 6, c)}</g>`); g.firstElementChild && [...g.children].forEach(e => e.classList.add('pp'));
+  later(() => g.remove(), 380);
+}
+function whit(m) {
+  m.hp--; m.hurt = .7; m.pull = null; m.until = W.t + .7; whearts(m);
+  for (const [k, a] of W.aims) if (a.m === m) { W.aims.delete(k); $('wp').innerHTML = ''; }
+  const [x, y] = wbody(m), s = put($('wf'), `<g transform="translate(${x} ${y - 26})">${[[-22, 0], [0, -14], [22, 0]].map(([a, b]) => `<path class="pp" transform="translate(${a} ${b}) scale(.42)" d="${STAR}" fill="#ffc42e" stroke="#c98500" stroke-width="3"/>`).join('')}</g>`);
+  later(() => s.remove(), 800); tone(880, 0, .1, 'square', .05); tone(440, .09, .16, 'sine', .14);
+  if (m.hp <= 0) {
+    m.out = false; /* gibt auf: schwenkt die weiße Fahne */
+    later(() => { if (W) m.gun.parentNode.insertBefore(Object.assign(document.createElementNS(NS, 'g'), {innerHTML: `<g transform="translate(${m.x + 34 * m.dir} ${m.y - 40})"><g class="wave1"><path d="M0 0V-46" stroke="#8a5a26" stroke-width="5" stroke-linecap="round"/><path d="M2-46Q14-52 26-46T46-46V-22Q36-16 26-22T2-22Z" fill="#fff" stroke="#d9b98a" stroke-width="2"/></g></g>`}), m.hs.parentNode); }, 750);
+    if (!wlive(m.side).length) return wend(m.side === 1);
+  }
+  if (m.side) { if (W.t - W.told > 5) { W.told = W.t; say(WAR.wtreff, ['wtreff']); } } else say(WAR.waua, ['waua']);
+}
+function wend(won) {
+  W.end = true; W.aims.clear(); $('wp').innerHTML = '';
+  if (!won) wfail[W.i] = (wfail[W.i] || 0) + 1;
+  if (won) { done['w:' + (W.i + 1)] = 1; keep('capy-done', JSON.stringify(done)); }
+  later(() => {
+    const n = wlive(0).length, w = $('wwinp'); w.classList.add('on'); won ? fanfare() : [392, 330].forEach((f, j) => tone(f, j * .2, .3, 'sine'));
+    $('wname').textContent = won ? 'Gewonnen!' : 'Fast geschafft!';
+    $('wstars').innerHTML = won ? [1, 2, 3].map(j => `<svg class="${j > n ? 'off' : ''}" viewBox="0 0 24 24"><path d="M12 2l3.100 6.300 6.900 1-5 4.900 1.200 6.800L12 17.800 5.800 21 7 14.200 2 9.300l6.900-1Z"/></svg>`).join('') : '';
+    $('wteam').innerHTML = [0, 0, 0].map(() => scapy(won ? 0 : 1, 'dance')).join('');
+    $('wnext').hidden = !won; say(won ? WAR.wwin : WAR.wlose, [won ? 'wwin' : 'wlose']);
+  }, 1500);
+}
+/* Computer: guckt raus, zielt sichtbar, schießt und versteckt sich wieder */
+function wthink(dt) {
+  const foes = wlive(1); W.next -= dt; W.quiet = foes.some(m => m.out) ? 0 : W.quiet + dt;
+  for (const m of foes) {
+    if (!m.out) {
+      m.wait -= dt;
+      if ((m.wait <= 0 || W.quiet > 1.300) && W.t > m.until) { m.out = true; W.quiet = 0; m.until = W.t + W.l.up * rnd(.85, 1.150); m.load = 0; if (W.next <= 0) { m.load = 1.150; W.next = W.l.gap * rnd(.85, 1.150); } }
+    } else if (m.load > 0 && m.hurt <= 0) {
+      const mine = wlive(0), to = mine.find(k => k.out) || (m.to?.hp > 0 ? m.to : m.to = mine[Math.random() * mine.length | 0]); if (!to) return;
+      const q = wbody(to), v = wsolve(m, q); m.pull = v; m.load -= dt;
+      if (m.load <= 0) { wfire(m, wsolve(m, [q[0] + rnd(-1, 1) * W.l.err, q[1] + rnd(-1, 1) * W.l.err * .5])); m.until = W.t + .8; }
+    }
+    if (m.out && W.t > m.until && m.load <= 0) { m.out = false; m.pull = null; m.wait = rnd(.7, 2); }
+  }
+}
+function wstep(dt) {
+  W.t += dt;
+  if (!W.end) wthink(dt);
+  for (const m of W.men) {
+    if (!m.side && m.out && W.t > m.until && ![...W.aims.values()].some(a => a.m === m)) m.out = false;
+    m.o = Math.max(0, Math.min(1, m.o + (m.out ? dt : -dt) * 5)); m.cool -= dt; m.hurt = Math.max(0, m.hurt - dt); m.shake = Math.max(0, m.shake - dt);
+    wdraw(m);
+  }
+  for (const s of [...W.stones]) {
+    const n = 4, h = dt / n; let gone1 = false;
+    for (let j = 0; j < n && !gone1; j++) {
+      s.vy += WG * h; s.x += s.vx * h; s.y += s.vy * h;
+      if (!W.end) for (const m of W.men) {
+        if (m.side === s.side || m.hp <= 0) continue;
+        const [bx, by] = wbody(m), cx = m.x + 46 * m.dir;
+        if (m.o > .55 && m.hurt <= 0 && ((s.x - bx) / 38) ** 2 + ((s.y - by) / 32) ** 2 < 1) { whit(m); gone1 = true; break; }
+        if (s.vy > 0 && Math.abs(s.x - cx) < 33 && s.y > m.y - 46 && s.y < m.y - 4) { m.shake = .4; wpuff(s.x, s.y, m.cover === 'busch' ? '#86c46a' : '#e8d3a4'); tone(170, 0, .09, 'triangle', .16); gone1 = true; if (m.side && !m.out && W.t - W.told > 7) { W.told = W.t; say(WAR.wweg, ['wweg']); } break; }
+      }
+      if (!gone1 && (s.y > 328 || s.x < -300 || s.x > 820)) { gone1 = true; wpuff(s.x, s.y); }
+    }
+    s.a += dt * 500; s.el.setAttribute('transform', `translate(${s.x} ${s.y}) rotate(${s.a})`);
+    if (gone1) { s.el.remove(); W.stones.splice(W.stones.indexOf(s), 1); }
+  }
+  /* Hilfe: Ring um einen Gegner, der gerade rausguckt */
+  W.idle += dt; const f = !W.end && !W.aims.size && (W.idle > 4 || (!W.i && !W.shots)) && wlive(1).find(m => m.o > .8);
+  let r = document.getElementById('wr'); if (!f) r?.remove(); else { r ||= put($('wp'), '<g id="wr"><circle r="44" fill="none" stroke="#fff" stroke-width="9" opacity=".8"/><circle r="44" fill="none" stroke="#ff8a1f" stroke-width="5"/></g>'); const [x, y] = wbody(f); r.setAttribute('transform', `translate(${x} ${y}) scale(${1 + Math.sin(W.t * 7) * .07})`); }
+}
+/* Zielen: auf das Ziel tippen oder vom eigenen Kapi nach hinten ziehen */
+function waim(a) {
+  const {m, p} = a, [x, y] = wmuzzle(m), ahead = (p[0] - x) * m.dir;
+  if (ahead > 34) { /* kleine Zielhilfe, wenn der Finger nah an einem Gegner ist */
+    const f = wlive(1 - m.side).filter(k => k.out).map(k => wbody(k)).sort((q, w) => Math.hypot(q[0] - p[0], q[1] - p[1]) - Math.hypot(w[0] - p[0], w[1] - p[1]))[0];
+    a.v = wsolve(m, f && Math.hypot(f[0] - p[0], f[1] - p[1]) < 75 ? [p[0] + (f[0] - p[0]) * .65, p[1] + (f[1] - p[1]) * .65] : p);
+  }
+  else {
+    const d = [a.from[0] - p[0], a.from[1] - p[1]], n = Math.hypot(...d);
+    if (n < 12 || d[0] * m.dir < 6) a.v = null; else { const k = Math.min(520, 120 + n * 6) / n; a.v = [d[0] * k, d[1] * k]; }
+  }
+  m.pull = a.v; let t = '';
+  if (a.v) for (let s = .07; s < 1.900; s += .07) { const X = x + a.v[0] * s, Y = y + a.v[1] * s + WG * s * s / 2; if (Y > 330) break; t += `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${Math.max(2.200, 5 - s * 1.800).toFixed(1)}" fill="#fff" stroke="#4a2a14" stroke-opacity=".5"/>`; }
+  $('wp').innerHTML = t;
+}
+function wpos(e) { const m = $('wb').getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; }
+$('wb').addEventListener('pointerdown', e => {
+  e.preventDefault(); if (!W || W.end || W.aims.size) return;
+  const p = wpos(e), mine = wlive(0).filter(m => m.cool <= 0 && m.hurt <= 0), d = m => Math.hypot(m.x + 20 - p[0], m.y - 30 - p[1]);
+  if (!mine.length) return;
+  const near = [...mine].sort((a, b) => d(a) - d(b))[0], pick1 = d(near) < 70 || p[0] < 200 ? near : mine.find(m => m !== W.last) || mine[0];
+  try { $('wb').setPointerCapture(e.pointerId); } catch {}
+  pick1.out = true; W.last = pick1; W.idle = 0; const a = {m: pick1, p, from: p, v: null}; W.aims.set(e.pointerId, a); waim(a); tone(260, 0, .06, 'sine', .08);
+});
+$('wb').addEventListener('pointermove', e => { const a = W?.aims.get(e.pointerId); if (!a) return; a.p = wpos(e); W.idle = 0; waim(a); });
+for (const t of ['pointerup', 'pointercancel']) $('wb').addEventListener(t, e => {
+  const a = W?.aims.get(e.pointerId); if (!a) return; W.aims.delete(e.pointerId); $('wp').innerHTML = '';
+  if (a.v && t === 'pointerup' && !W.end) wfire(a.m, a.v); else { a.m.pull = null; a.m.until = W.t + .5; }
+});
+let wold = 0;
+requestAnimationFrame(function wtick(t) { requestAnimationFrame(wtick); const dt = Math.min(.05, (t - wold) / 1000); wold = t; if (W && document.body.dataset.v === 'war') wstep(dt); });
+$('krieg').innerHTML = scapy(0) + '<b>Kampf</b>';
+$('krieg').onclick = () => { pling(); camp(); say(WAR.wahl2, ['wahl2']); };
+$('camps').onclick = e => { const b = e.target.closest('.t'); if (!b) return; if (!wopen(+b.dataset.i)) { tone(196, 0, .16); return say(WAR.wzu, ['wzu']); } squeak(); wstart(+b.dataset.i); };
+$('wagain').onclick = () => wstart(W.i);
+$('wnext').onclick = () => W.i + 1 < CAMP.length ? wstart(W.i + 1) : camp();
+
 /* ---------- Stimme einrichten ---------- */
 const db = new Promise((ok, no) => { try { const q = indexedDB.open('capy-stimme', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => ok(q.result); q.onerror = no; } catch (e) { no(e); } });
 db.catch(() => {});
@@ -1495,7 +1712,7 @@ $('wipe').onclick = wipe;
 $('fin').onclick = () => { if (!busy) proof(); };
 $('again').onclick = () => draw(at);
 $('next').onclick = () => at + 1 < KEYS[set].length ? draw(at + 1) : bye();
-$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
+$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'war') { hush(); camp(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
 $('moon').onclick = bye;
 $('wake').onclick = () => { pling(); home(); };
 $('snd').classList.toggle('off', mute);
@@ -1508,7 +1725,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 /* Neue Version geladen: an derselben Stelle weitermachen */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({v: document.body.dataset.v, set, at, chap}));
-hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'home') show('home'); });
+hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'home') show('home'); });
 }
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
