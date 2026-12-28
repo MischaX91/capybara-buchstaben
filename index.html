@@ -1496,6 +1496,25 @@ const COOK = {
   kflip: 'Wenn er braun ist, tipp zum Wenden!', klay: 'Richte es schön an!', kteig: 'Leg die Füllung auf den Teig!', kform: 'Stich den Teig aus!', kpress: 'Drück die Teigtaschen zu!', kfalt: 'Klapp den Teig zu!', kfuell: 'Leg die Füllung auf den Reis!', kreis: 'Leg den Reis aufs Brett!', kwickel: 'Roll das Sushi auf!', kstapel: 'Bau den Burger! Alles aufeinander.', kdeckel: 'Und jetzt der Deckel!', kclean: 'Oh, Flecken! Wisch alles sauber.', ksauber: 'Alles blitzeblank!', kgut: 'Guten Appetit!'
 };
 PACK.koch = ['Kochen', Object.keys(COOK)]; Object.assign(TXT, COOK);
+/* Einzelne Sätze zu Gerichten und Zutaten, für die eigene Stimme. Schlüssel: 'z:' + Satz */
+const wer = (v, l) => l.split(',').map(x => `${v} ${x}!`);
+const SATZ = [
+  ...'Obst,Suppe,Backen,Pizza und mehr,Sushi,Burger,Salate,Nudeln und Teig,Obstteller,Obstsalat,Obstspieße,Obst-Igel,Tomatensuppe,Gemüsesuppe,Kürbissuppe,Kekse,Muffins,Apfelkuchen,Belegtes Brot,Pizza,Pfannkuchen,Gurken-Maki,Lachs-Nigiri,Sushi-Platte,Cheeseburger,Gemüse-Burger,Doppel-Burger,Bunter Salat,Tomate-Mozzarella,Nudelsalat,Spaghetti,Pelmeni,Manti,Tschebureki'.split(',').map(x => x + '!'),
+  ...wer('Wasch', 'den Apfel,die Erdbeere,die Trauben,die Birne,die Tomate,die Karotte,die Kartoffel,den Kürbis,die Gurke,den Salat'), 'Rubbel den Schmutz weg.',
+  ...wer('Schneide', 'den Apfel,die Banane,die Orange,die Erdbeere,die Kiwi,die Tomate,die Zwiebel,die Karotte,die Kartoffel,die Gurke,den Kürbis,den Käse,den Pilz,die Sushi-Rolle,den Lachs,die Avocado,den Salat,den Mozzarella'), 'Immer an den Linien.',
+  'Die Trauben in den Korb!', 'Das Wasser in den Topf!', 'Alles in den Topf!', 'Das Hackfleisch in den Topf!', 'Das Öl in die Schüssel!', 'Die Nudeln in die Schüssel!', 'Das Hackfleisch in die Schüssel!',
+  'Streu den Puderzucker auf den Kuchen!', 'Streich die Butter aufs Brot!', 'Verteil die Tomatensoße auf dem Teig!', 'Verteil den Reis auf dem Algenblatt!', 'Steck die Spieße!', 'Füll den Teig ein!',
+  'Der Pfannkuchen brutzelt.', 'Die Frikadelle brutzelt.', 'Der Gemüse-Bratling brutzelt.', 'Der Tscheburek brutzelt.', 'Wenn der Ring kommt, tipp zum Wenden!',
+  'Stich Kreise aus!', 'Schneide Quadrate aus!', 'Drück die Pelmeni zu!', 'Drück die Manti zu!', 'Tipp auf jede Form.', 'Tipp auf jede Teigtasche.',
+  'Hoch und runter.', 'Schieb von unten nach oben.', 'Schieb von oben nach unten.', 'Oh, Flecken!', 'Nimm den Putzlappen und wisch alles sauber.'
+];
+PACK.zutat = ['Gerichte und Zutaten', SATZ.map(s => 'z:' + s)]; for (const s of SATZ) TXT['z:' + s] = s;
+const WO = {}; for (const [k, s] of [...Object.entries(COOK), ...SATZ.map(s => ['z:' + s, s])]) WO[s] = k;
+/* Ist jeder Satz einzeln aufgenommen, kommt genau das; sonst die allgemeine Aufnahme key, sonst die Computerstimme */
+function ksag(text, key) {
+  const l = text.replace(/&/g, 'und').match(/[^.!?]+[.!?]/g)?.map(s => { s = s.trim(); return WO[s[0].toUpperCase() + s.slice(1)]; }) || [];
+  say(text, l.length && l.every(k => clips[k]) ? l : key ? [key] : []);
+}
 let chap = 0, K = null, cur1 = null, kpen = null, kidle = 0;
 const cooked = (c, i) => done['k:' + BOOK[c].list[i].id];
 const open1 = (c, i) => !i || cooked(c, i - 1) || cooked(c, i);
@@ -1525,7 +1544,7 @@ function spill(c, n = 1) {
     K.dirt.push(s);
   }
 }
-function ask() { if (cur1) say(cur1.say, [cur1.key]); }
+function ask() { if (cur1) ksag(cur1.say, cur1.key); }
 function kstep(n) {
   K.n = n; K.busy = false; kpen = null; $('ks').innerHTML = $('kt').innerHTML = $('kab').innerHTML = ''; kochaus();
   const [t, ...a] = K.steps[n];
@@ -1547,7 +1566,7 @@ function kwin() {
   $('kname').textContent = r.name + '!';
   $('kdish').innerHTML = `<svg viewBox="-120 -108 240 220" role="img" aria-label="${r.name}">${dish(K.dish || r.dish)}</svg>`;
   $('kcapy').innerHTML = [0, 1, 2].map(f => capy({fur: f, top: 'k', cls: 'dance'})).join('');
-  $('kwin').classList.add('on'); say(`${r.name}! ${COOK.kgut}`, ['kgut']);
+  $('kwin').classList.add('on'); ksag(`${r.name}! ${COOK.kgut}`, 'kgut');
 }
 
 /* Dinge ziehen oder antippen. goal(it, p): Zielplatz [x, y, s, r], 'no' oder nichts */
@@ -1625,7 +1644,7 @@ const STEP = {
     const items = mix([...need, ...extra]).map((k, i) => ({k, svg: `<g>${FOOD[k][3]}</g>`, x: 66 + i % 3 * 114, y: 184 + (i / 3 | 0) * 94, s: .92}));
     const o = drags(items, (it, p) => p && p[1] > 135 ? null : need.includes(it.k) ? [at1(it.k), 88, .62] : 'no',
       it => put(sheet, `<path class="pp" d="M${at1(it.k) + 10} 104l5 6 10-12" fill="none" stroke="#3f9a3f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`) && $('ks').append(sheet), kdone);
-    return {...o, txt: 'Hol die Zutaten!', say: `Wir machen ${K.r.name}. Hol die Zutaten vom Zettel!`, key: 'kpick'};
+    return {...o, txt: 'Hol die Zutaten!', say: `${K.r.name}! Hol die Zutaten vom Zettel!`, key: 'kpick'};
   },
   wash(k) {
     put($('ks'), `<ellipse cx="180" cy="288" rx="128" ry="34" fill="#8fa3ab"/><ellipse cx="180" cy="282" rx="116" ry="27" fill="#58c7c2"/><path d="M180 60V84M150 62H210" stroke="#8b98a0" stroke-width="13" stroke-linecap="round"/><path class="flow" d="M180 92V280" stroke="#bfeaf0" stroke-width="26" stroke-linecap="round" stroke-dasharray="40 10" opacity=".85"/>${art(k, 180, 205, 1.750)}`);
@@ -1908,7 +1927,7 @@ function ktick(t) {
 requestAnimationFrame(ktick);
 $('koch').innerHTML = capy({fur: 1, top: 'k'}) + '<b>Kochen</b>';
 $('koch').onclick = () => { pling(); cook(); say(COOK.kwahl, ['kwahl']); };
-$('ch').onclick = e => { const b = e.target.closest('.l'); if (b) { squeak(); cook(+b.dataset.c); say(BOOK[chap].name + '!', []); } };
+$('ch').onclick = e => { const b = e.target.closest('.l'); if (b) { squeak(); cook(+b.dataset.c); ksag(BOOK[chap].name + '!'); } };
 $('dishes').onclick = e => { const b = e.target.closest('.t'); if (!b) return; if (!open1(chap, +b.dataset.i)) { tone(196, 0, .16); return say(COOK.kzu, ['kzu']); } squeak(); kstart(chap, +b.dataset.i); };
 $('kagain').onclick = () => kstart(K.c, K.i);
 $('knext').onclick = () => { const {c, i} = K; if (i + 1 < BOOK[c].list.length) kstart(c, i + 1); else cook((c + 1) % BOOK.length); };
