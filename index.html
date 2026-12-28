@@ -331,6 +331,7 @@ body[data-v=start].browser #holen{display:flex}
     <p id="own-n"></p>
     <div class="row"><button class="k" id="own" aria-pressed="false">Eigene Stimme benutzen</button><button class="k" id="probe">Stimme testen</button><button class="k" id="frisch">Neueste Version holen</button></div>
     <p id="msg3" role="status"></p>
+    <p>Der Text ist nur ein Vorschlag. Was du aufnimmst, kommt im Spiel genau so, auch wenn du etwas anderes sagst.</p>
     <div class="row" id="pk" role="group" aria-label="Was wird gesprochen?"></div>
     <div id="card">
       <span id="pos"></span><b id="say"></b>
@@ -440,6 +441,7 @@ const LAGE_K = [['oel', 26, 192], ['gewuerz', 53, 196], ['blau', 97, 201], ['lap
   ['pfanne', 38, 239], ['blech', 104, 243], ['topf', 163, 238], ['teller', 220, 243], ['muesli', 268, 240], ['loeffel', 303, 243], ['papier', 336, 247],
   ['tuch', 60, 318], ['socke', 142, 440], ['schale', 226, 446]];
 const FLECK_K = [[70, 224, '#a3476a'], [132, 222, '#ffc42e'], [196, 252, '#7a4a26'], [246, 226, '#58c7c2'], [286, 254, '#fff'], [322, 230, '#ee3b4d']];
+PACK.ding = ['Dinge zum Aufräumen', Object.keys(KRAM).map(k => 'x:' + k)]; for (const k in KRAM) TXT['x:' + k] = KRAM[k][0] + '!';
 const windowArt = (x, w) => `<rect x="${x}" y="22" width="${w}" height="126" fill="#a9dcef"/><path d="M${x} 104q${w * .3}-26 ${w * .55}-10t${w * .45}-8V148H${x}Z" fill="#7fbe4e"/><path d="M${x} 126q${w * .4}-16 ${w}-4V148H${x}Z" fill="#5f9f3a"/><path d="M${x + w / 2} 22V148M${x} 64H${x + w}M${x} 106H${x + w}" stroke="#4a4038" stroke-width="3"/>`;
 const flame = x => `<g transform="translate(${x} 131)"><circle r="11" fill="#ffe08a" opacity=".5"/><path d="M0-9Q6-1 0 4Q-6-1 0-9Z" fill="#ff8a1f"/><path d="M0-4Q3 0 0 3Q-3 0 0-4Z" fill="#fff0a8"/></g>`;
 const KUECHE = () => `<rect x="-700" y="-300" width="1800" height="600" fill="#f3e9d9"/>
@@ -565,7 +567,7 @@ function stow(it) {
   it.in = true; it.el.classList.remove('drag'); $('dinge').append(it.el); void it.el.getBoundingClientRect();
   put1(it, ...o.at(n - 1), o.s, o.r); if (o.weg) it.el.style.opacity = 0;
   tone(440 + n * 40, 0, .1, 'sine'); tone(660 + n * 40, .1, .14, 'sine');
-  const a = A; streifen(); say(KRAM[it.k][0] + '!');
+  const a = A; streifen(); say(KRAM[it.k][0] + '!', ['x:' + it.k]);
   setTimeout(() => { if (A !== a) return; wackel(it.ort); if (it.ort === 'waesche') $('berg').setAttribute('opacity', 1); }, 480);
   if (!rest(it.ort).length) { A.busy = true; $('pfeil').innerHTML = ''; later(() => { pling(); weiter(); }, 1100); }
 }
@@ -795,16 +797,16 @@ const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 /* ---------- Alles, was gesprochen wird ---------- */
 const PRAISE = ['Super!', 'Toll gemacht!', 'Juhu!', 'Klasse!', 'Wunderbar!'];
 const TXT = {
-  was: 'Was malen wir? Buchstaben oder Zahlen?', sabc: 'Such dir einen Buchstaben aus!', snum: 'Such dir eine Zahl aus!',
+  sabc: 'Such dir einen Buchstaben aus!', snum: 'Such dir eine Zahl aus!',
   male: 'Male mit dem Finger nach!', weg: 'Bleib schön auf dem Weg!', sand: 'Male es in den Sand!',
-  lob0: PRAISE[0], lob1: PRAISE[1], lob2: PRAISE[2], lob3: PRAISE[3], lob4: PRAISE[4],
+  lob0: PRAISE[0], lob1: PRAISE[1], lob2: PRAISE[2], lob3: PRAISE[3], lob4: PRAISE[4], richtig: 'Richtig!',
   l1: 'Level eins. Male auf der Spur!', l2: 'Level zwei. Male genau auf dem Weg!', l3: 'Level drei. Male frei in den Sand!',
   ups: 'Ups, daneben!', rot: 'Fast fertig! Radier noch das Rote weg.', zu: 'Jetzt mach die Linie wieder zu!',
   gummi: 'Radiergummi! Rubbel weg, was nicht stimmt.', malen: 'Jetzt kannst du wieder malen.',
   klein: 'Das ist zu klein. Male es ganz groß!', spiegel: 'Fast! Es ist spiegelverkehrt. Schau, so geht es.', offen: 'Fast! Da ist noch eine Lücke.',
   fehlt: 'Fast! Da fehlt noch etwas.', anders: 'Das stimmt noch nicht. Schau, so geht es.', nacht: 'Gute Nacht, Capybaras! Das hast du toll gemacht. Bis bald!'
 };
-const PACK = {abc: ['Buchstaben', KEYS.abc], num: ['Zahlen', KEYS.num], txt: ['Sätze', Object.keys(TXT)]};
+const PACK = {abc: ['Buchstaben', KEYS.abc], num: ['Zahlen', KEYS.num], txt: ['Malen', Object.keys(TXT)]};
 const spruch = k => TXT[k] || (L[k] ? `${k === 'Y' ? 'Ypsilon' : k}, wie ${L[k][0]}` : N[k][0]);
 
 /* ---------- Ansichten ---------- */
@@ -1237,11 +1239,11 @@ function win() {
       $('one').style.display = ''; $('cnt').style.display = 'none';
       $('word').textContent = `${k} wie ${word}`;
       $('one').innerHTML = capy({top: pic, fur: at % 3, cls: 'dance'});
-      say(`${lob} ${k === 'Y' ? 'Ypsilon' : k}, wie ${word}!`, ['lob' + li, k]);
+      say(`${lob} ${k === 'Y' ? 'Ypsilon' : k}, wie ${word}!`, [...(lv === 3 ? ['richtig'] : []), 'lob' + li, k]);
     } else {
       $('one').style.display = 'none'; $('cnt').style.display = '';
       $('word').textContent = k;
-      say(lob, ['lob' + li]);
+      say(lob, [...(lv === 3 ? ['richtig'] : []), 'lob' + li]);
       KEYS.num.slice(0, +k).forEach((n, j) => later(() => {
         $('cnt').insertAdjacentHTML('beforeend', `<div>${capy({fur: j % 3, top: 'o'})}<i>${n}</i></div>`);
         tone(440 + j * 50, 0, .12); say(N[n][0], [n], true);
@@ -2020,7 +2022,7 @@ function wstart(i) {
     m.man = m.el.querySelector('.man'); m.gun = m.el.querySelector('.gun'); m.hs = m.el.querySelector('.hs'); m.hearts = m.el.querySelector('.hearts');
     m.man.innerHTML = `<g transform="scale(.4) translate(-96 -139)">${soldier(m.side)}</g>`; whearts(m); wdraw(m);
   }
-  say(i ? WAR.wlos : `${WAR.wlos} ${WAR.wnur}`, ['wlos']);
+  say(i ? WAR.wlos : `${WAR.wlos} ${WAR.wnur}`, i || !clips.wnur ? ['wlos'] : ['wlos', 'wnur']);
 }
 function whearts(m) {
   m.hearts.innerHTML = Array.from({length: m.max}, (_, j) => `<path transform="translate(${m.cx + (j - (m.max - 1) / 2) * 17} ${m.y + 13})" d="M0 6C-9 0-8-7-3-7Q-1-7 0-4Q1-7 3-7C8-7 9 0 0 6Z" fill="${j < m.hp ? '#e2432f' : '#fff'}" fill-opacity="${j < m.hp ? 1 : .6}" stroke="#fff" stroke-width="1.500"/>`).join('');
@@ -2174,6 +2176,8 @@ db.catch(() => {});
 const store = async f => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('clips', 'readwrite'); f(t.objectStore('clips')); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
 db.then(d => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const u = q.result; if (!u) return own_(); if (ALLKEYS.includes(String(u.key))) clips[u.key] = new Int16Array(u.value); u.continue(); }; }).catch(() => {});
 const ALLKEYS = Object.values(PACK).flatMap(p => p[1]);
+/* Nummern wie im Vorlesetext: erst alle Spiele außer Kochen, dann Kochen */
+const NR = {}; ['abc', 'txt', 'num', 'kampf', 'auf', 'ding', 'koch', 'zutat'].flatMap(p => PACK[p]?.[1] || []).forEach((k, i) => NR[k] = i + 1);
 let festweg = 'lädt noch';
 (async () => { /* mitgelieferte Stimme laden: Satz -> mp3 als base64 */
   try {
@@ -2214,11 +2218,11 @@ function voices() {
 function card() {
   const l = PACK[pack][1], k = key(), live = recorder?.state === 'recording';
   $('pk').innerHTML = Object.entries(PACK).map(([p, [n, a]]) => `<button class="k" data-p="${p}" aria-pressed="${p === pack}">${n} ${a.filter(x => clips[x]).length}/${a.length}</button>`).join('');
-  $('pos').textContent = `${cur + 1} von ${l.length}`; $('say').textContent = spruch(k);
+  $('pos').textContent = `Nummer ${NR[k]} · ${cur + 1} von ${l.length}`; $('say').textContent = spruch(k);
   $('hear').disabled = !clips[k] || live; $('prev').disabled = !cur || live; $('nxt').disabled = cur === l.length - 1 || live;
   $('rec').hidden = !(window.MediaRecorder && navigator.mediaDevices?.getUserMedia && self === top);
   $('rec').textContent = live ? 'Stopp' : clips[k] ? 'Neu aufnehmen' : 'Aufnehmen'; $('rec').classList.toggle('live', live);
-  $('list').innerHTML = l.map((x, i) => `<button data-i="${i}" class="${clips[x] ? 'ok' : ''} ${i === cur ? 'cur' : ''}">${spruch(x)}${clips[x] ? ' ✓' : ''}</button>`).join('');
+  $('list').innerHTML = l.map((x, i) => `<button data-i="${i}" class="${clips[x] ? 'ok' : ''} ${i === cur ? 'cur' : ''}">${NR[x]}. ${spruch(x)}${clips[x] ? ' ✓' : ''}</button>`).join('');
 }
 function setup() { hush(); show('voice'); $('voice').scrollTop = 0; note(''); note('', false, 'msg2'); note('', false, 'msg3'); voices(); own_(); }
 function leave() { hush(); if (recorder?.state === 'recording') { recorder.onstop = null; recorder.stop(); } recorder = null; mic?.getTracks().forEach(t => t.stop()); mic = null; tonart('playback'); }

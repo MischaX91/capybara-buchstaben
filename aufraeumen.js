@@ -76,6 +76,7 @@ const LAGE_K = [['oel', 26, 192], ['gewuerz', 53, 196], ['blau', 97, 201], ['lap
   ['pfanne', 38, 239], ['blech', 104, 243], ['topf', 163, 238], ['teller', 220, 243], ['muesli', 268, 240], ['loeffel', 303, 243], ['papier', 336, 247],
   ['tuch', 60, 318], ['socke', 142, 440], ['schale', 226, 446]];
 const FLECK_K = [[70, 224, '#a3476a'], [132, 222, '#ffc42e'], [196, 252, '#7a4a26'], [246, 226, '#58c7c2'], [286, 254, '#fff'], [322, 230, '#ee3b4d']];
+PACK.ding = ['Dinge zum Aufräumen', Object.keys(KRAM).map(k => 'x:' + k)]; for (const k in KRAM) TXT['x:' + k] = KRAM[k][0] + '!';
 const windowArt = (x, w) => `<rect x="${x}" y="22" width="${w}" height="126" fill="#a9dcef"/><path d="M${x} 104q${w * .3}-26 ${w * .55}-10t${w * .45}-8V148H${x}Z" fill="#7fbe4e"/><path d="M${x} 126q${w * .4}-16 ${w}-4V148H${x}Z" fill="#5f9f3a"/><path d="M${x + w / 2} 22V148M${x} 64H${x + w}M${x} 106H${x + w}" stroke="#4a4038" stroke-width="3"/>`;
 const flame = x => `<g transform="translate(${x} 131)"><circle r="11" fill="#ffe08a" opacity=".5"/><path d="M0-9Q6-1 0 4Q-6-1 0-9Z" fill="#ff8a1f"/><path d="M0-4Q3 0 0 3Q-3 0 0-4Z" fill="#fff0a8"/></g>`;
 const KUECHE = () => `<rect x="-700" y="-300" width="1800" height="600" fill="#f3e9d9"/>
@@ -201,7 +202,7 @@ function stow(it) {
   it.in = true; it.el.classList.remove('drag'); $('dinge').append(it.el); void it.el.getBoundingClientRect();
   put1(it, ...o.at(n - 1), o.s, o.r); if (o.weg) it.el.style.opacity = 0;
   tone(440 + n * 40, 0, .1, 'sine'); tone(660 + n * 40, .1, .14, 'sine');
-  const a = A; streifen(); say(KRAM[it.k][0] + '!');
+  const a = A; streifen(); say(KRAM[it.k][0] + '!', ['x:' + it.k]);
   setTimeout(() => { if (A !== a) return; wackel(it.ort); if (it.ort === 'waesche') $('berg').setAttribute('opacity', 1); }, 480);
   if (!rest(it.ort).length) { A.busy = true; $('pfeil').innerHTML = ''; later(() => { pling(); weiter(); }, 1100); }
 }
