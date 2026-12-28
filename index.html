@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Capybara Buchstaben</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -180,6 +180,29 @@ body[data-v=voice] #moon{display:none}#cut,#own-n{scroll-margin-top:84px}
 #ateam{display:flex;justify-content:center;gap:6px;width:min(90%,420px)}#ateam .c{width:30%}
 @media (max-height:520px){#tidy{padding:8px 78px 14px!important;flex-direction:row;align-items:stretch}#tb{width:auto;height:100%;border-radius:22px}#plan{flex-direction:column}#plan button{width:40px;height:40px}.signs{width:min(100%,720px);margin-top:26px}#auf{flex:1;flex-direction:column;gap:2px;font-size:20px;padding:8px}#auf svg{width:100%;max-height:54px}#awin{padding:8px;gap:6px}#ateam{display:none}}
 </style>
+<style data-app>
+/* App-Gefühl: feststehendes Bild, kein Zoomen, kein Wegschieben, Platz für Uhr und Akku */
+:root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#grid,#cook,#camp,#rooms,#voice{touch-action:pan-y;overscroll-behavior:contain}
+.v{top:var(--so)}
+nav{top:calc(12px + var(--so))!important}
+svg,img{-webkit-user-drag:none}
+#holen{position:absolute;left:50%;bottom:calc(20px + var(--su));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:10px;min-height:56px;padding:0 24px 0 14px;border-radius:28px;background:#fffaf0;box-shadow:0 6px 0 #d9b98a;font-size:20px;white-space:nowrap}
+#holen img{width:40px;height:40px;border-radius:10px}
+body[data-v=start].browser #holen{display:flex}
+#wie{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(74,42,20,.55);overflow-y:auto;touch-action:pan-y}
+#wie.on{display:grid}
+#wie>div{width:min(100%,480px);padding:24px;border-radius:32px;background:#fffaf0;box-shadow:0 9px 0 #d9b98a;text-align:left;font-size:20px;line-height:1.35;font-weight:500}
+#wie h2{margin:0 0 14px;font-size:28px;line-height:1.15;font-weight:700}
+#wie ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+#wie li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center}
+#wie li svg,#wie li img{width:52px;height:52px;border-radius:14px;background:#ffe3b8}
+#wie b{font-weight:700}
+#wie p{margin:14px 0 0;font-size:17px}
+#wie button{display:block;width:100%;min-height:56px;margin-top:18px;border-radius:28px;background:#ff8a1f;color:#2f1605;font-size:22px;font-weight:700}
+</style>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body data-v="start">
 <svg id="bg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -2134,6 +2157,34 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({v: document.body.dataset.v, set, at, chap}));
 hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'rooms' || d.v === 'tidy') raeumen?.rooms(); else if (d.v === 'home') show('home'); });
 }
+</script>
+<button id="holen"><img src="icon.png" alt="">Als App holen</button>
+<div id="wie" role="dialog" aria-modal="true" aria-labelledby="wieh"><div>
+<h2 id="wieh">So wird es eine App</h2>
+<ol>
+<li><svg viewBox="0 0 52 52" fill="none" stroke="#0a6cd6" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H15V40H37V21H33M26 31V10M19 16L26 9L33 16"/></svg><span>Tippe in <b>Safari</b> auf <b>Teilen</b>.</span></li>
+<li><svg viewBox="0 0 52 52" fill="none" stroke="#4a2a14" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><rect x="12" y="12" width="28" height="28" rx="7"/><path d="M26 19V33M19 26H33"/></svg><span>Wähle <b>Zum Home-Bildschirm</b>. Siehst du es nicht, wische nach unten oder tippe auf <b>Mehr</b>.</span></li>
+<li><img src="icon.png" alt=""><span>Tippe auf <b>Hinzufügen</b> und starte das Spiel ab jetzt über das Capybara-Symbol.</span></li>
+</ol>
+<p>Gibt es den Schalter <b>Als Web-App öffnen</b>, lass ihn an.</p>
+<button id="wiezu">Alles klar</button></div></div>
+<script>
+(() => {
+  const $ = i => document.getElementById(i), app = navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+  let frage = null;
+  document.body.classList.toggle('browser', !app);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); frage = e; });
+  addEventListener('appinstalled', () => document.body.classList.remove('browser'));
+  $('holen').onclick = async () => { if (frage) { const f = frage; frage = null; f.prompt(); } else $('wie').classList.add('on'); };
+  $('wiezu').onclick = () => $('wie').classList.remove('on');
+  /* Nur Listen dürfen rollen, sonst bewegt sich nichts */
+  const LISTE = '#grid,#cook,#camp,#rooms,#voice,#wie';
+  addEventListener('touchmove', e => { if (!e.cancelable) return; const l = e.target.closest?.(LISTE); if (e.touches.length > 1 || !l || l.scrollHeight <= l.clientHeight + 1 && l.id !== 'voice') e.preventDefault(); }, {passive: false});
+  for (const g of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) addEventListener(g, e => e.preventDefault(), {passive: false});
+  addEventListener('contextmenu', e => { if (document.body.dataset.v !== 'voice') e.preventDefault(); });
+  const fest = () => { if (scrollX || scrollY) scrollTo(0, 0); };
+  addEventListener('scroll', fest); addEventListener('resize', fest); addEventListener('orientationchange', () => setTimeout(fest, 300));
+})();
 </script>
 <script>
 /* Neue Version da: auf dem Startbild gleich neu laden */
