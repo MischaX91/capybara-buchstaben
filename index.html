@@ -667,7 +667,8 @@ const pick = () => { const l = german(); voice = l.find(v => v.voiceURI === wish
 if (synth) { pick(); try { synth.addEventListener('voiceschanged', pick); } catch {} }
 const sound = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); return ac; };
 /* eigene Aufnahmen: Schlüssel -> Int16Array mit 22050 Hz */
-const HZ = 22050, clips = {};
+/* fest: mitgelieferte Stimme aus stimme.json; eigene Aufnahmen auf dem Gerät gehen vor */
+const HZ = 22050, fest = {}, clips = Object.create(fest);
 let playing = [], free = 0;
 function hush() { playing.forEach(n => { try { n.stop(); } catch {} }); playing = []; free = 0; try { synth?.cancel(); } catch {} }
 function play(pcm) {
@@ -2158,6 +2159,16 @@ db.catch(() => {});
 const store = async f => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('clips', 'readwrite'); f(t.objectStore('clips')); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
 db.then(d => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const u = q.result; if (!u) return own_(); if (ALLKEYS.includes(String(u.key))) clips[u.key] = new Int16Array(u.value); u.continue(); }; }).catch(() => {});
 const ALLKEYS = Object.values(PACK).flatMap(p => p[1]);
+(async () => { /* mitgelieferte Stimme laden: Satz -> mp3 als base64 */
+  try {
+    const o = window.STIMME || await (await fetch('stimme.json')).json(), a = new OfflineAudioContext(1, 1, HZ);
+    for (const k in o) try {
+      const raw = Uint8Array.from(atob(o[k]), c => c.charCodeAt(0)).buffer, b = await new Promise((ok, no) => { a.decodeAudioData(raw, ok, no)?.catch?.(no); });
+      fest[k] = Int16Array.from(b.getChannelData(0), v => Math.max(-1, Math.min(1, v)) * 32767);
+    } catch {}
+    own_();
+  } catch {}
+})();
 async function save(map) { /* erst merken, dann dauerhaft sichern */
   Object.assign(clips, map); setOwn(true);
   try { await store(o => { for (const k in map) o.put(map[k].slice().buffer, k); }); navigator.storage?.persist?.().catch?.(() => {}); }
@@ -2169,9 +2180,9 @@ const key = () => PACK[pack][1][cur];
 const note = (t, bad, id = 'msg') => { $(id).textContent = t; $(id).className = bad ? 'no' : ''; };
 function setOwn(v) { own = v; keep('capy-own', v ? '1' : '0'); own_(); }
 function own_() {
-  const n = Object.keys(clips).length;
-  $('own-n').textContent = n ? `${n} von ${ALLKEYS.length} aufgenommen. Was fehlt, sagt die Computerstimme.` : 'Noch nichts aufgenommen. Du kannst auch erst nur ein paar Buchstaben sprechen.';
-  $('own').disabled = $('exp').disabled = $('del').disabled = !n; $('own').setAttribute('aria-pressed', !!n && own);
+  const n = Object.keys(clips).length, f = Object.keys(fest).length;
+  $('own-n').textContent = f ? `${f} Sätze sind schon eingebaut, ${n} hast du auf diesem Gerät aufgenommen. Was fehlt, sagt die Computerstimme.` : n ? `${n} von ${ALLKEYS.length} aufgenommen. Was fehlt, sagt die Computerstimme.` : 'Noch nichts aufgenommen. Du kannst auch erst nur ein paar Buchstaben sprechen.';
+  $('exp').disabled = $('del').disabled = !n; $('own').disabled = !n && !f; $('own').setAttribute('aria-pressed', !!(n || f) && own);
   if (document.body.dataset.v === 'voice') card();
 }
 function voices() {
@@ -2272,7 +2283,7 @@ $('cutok').onclick = async () => { const l = PACK[pack][1], m = {}; found.slice(
 $('exp').hidden = self !== top; /* im Claude-Fenster sind Downloads gesperrt */
 $('exp').onclick = async () => {
   const o = {capybara: 1, hz: HZ, clips: {}};
-  for (const k in clips) { const u = new Uint8Array(clips[k].buffer, clips[k].byteOffset, clips[k].byteLength); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); o.clips[k] = btoa(t); }
+  for (const k of Object.keys(clips)) { const u = new Uint8Array(clips[k].buffer, clips[k].byteOffset, clips[k].byteLength); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); o.clips[k] = btoa(t); }
   const f = new File([JSON.stringify(o)], 'capybara-stimme.json', {type: 'application/json'});
   if (navigator.maxTouchPoints > 1 && navigator.canShare?.({files: [f]})) { try { await navigator.share({files: [f]}); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
@@ -2286,7 +2297,7 @@ files('f3', async x => {
 });
 $('del').onclick = async () => {
   if (performance.now() - sure > 4000) { sure = performance.now(); $('del').textContent = 'Wirklich löschen?'; setTimeout(() => $('del').textContent = 'Alle Aufnahmen löschen', 4000); return; }
-  sure = -1e9; for (const k in clips) delete clips[k]; try { await store(o => o.clear()); } catch {} note('Alle Aufnahmen sind gelöscht.', false, 'msg2'); own_();
+  sure = -1e9; for (const k of Object.keys(clips)) delete clips[k]; try { await store(o => o.clear()); } catch {} note('Alle Aufnahmen sind gelöscht.', false, 'msg2'); own_();
 };
 
 /* ---------- Knöpfe ---------- */

@@ -1,5 +1,5 @@
-const C = 'capybara-3905fe6f';
-const FILES = ['./', 'icon.png', 'manifest.webmanifest'];
+const C = 'capybara-2836064b';
+const FILES = ['./', 'icon.png', 'manifest.webmanifest', 'stimme.json'];
 /* Speicher voll: trotzdem weitermachen, die alte Kopie bleibt dann fuer offline liegen */
 self.addEventListener('install', e => e.waitUntil(
   caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).catch(() => caches.delete(C)).then(() => self.skipWaiting())));
