@@ -329,7 +329,8 @@ body[data-v=start].browser #holen{display:flex}
     <div class="row" id="vs"></div>
     <h2>Eigene Stimme</h2>
     <p id="own-n"></p>
-    <div class="row"><button class="k" id="own" aria-pressed="false">Eigene Stimme benutzen</button></div>
+    <div class="row"><button class="k" id="own" aria-pressed="false">Eigene Stimme benutzen</button><button class="k" id="probe">Stimme testen</button><button class="k" id="frisch">Neueste Version holen</button></div>
+    <p id="msg3" role="status"></p>
     <div class="row" id="pk" role="group" aria-label="Was wird gesprochen?"></div>
     <div id="card">
       <span id="pos"></span><b id="say"></b>
@@ -657,6 +658,11 @@ const capy = (o = {}) => `<svg class="c ${o.cls || ''}" viewBox="0 -36 200 184" 
 /* ---------- Ton und Stimme ---------- */
 let mute = false, ac = null, voice = null, wish = '', own = true;
 try { mute = localStorage.getItem('capy-mute') === '1'; wish = localStorage.getItem('capy-voice') || ''; own = localStorage.getItem('capy-own') !== '0'; } catch {}
+/* Eingebaute Stimme beim ersten Mal einschalten, auch wenn früher ausgeschaltet war */
+try { if (!localStorage.getItem('capy-fest')) { localStorage.setItem('capy-fest', '1'); localStorage.setItem('capy-own', '1'); own = true; } } catch {}
+/* iPad: Aufnahmen auch im Stummmodus abspielen, wie es die Computerstimme tut */
+const tonart = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+tonart('playback');
 const synth = window.speechSynthesis;
 /* Apple liefert Spaßstimmen wie „Oma“ mit: nur nehmen, wenn ausdrücklich gewählt */
 const ODD = /eloquence|\b(oma|opa|grand(ma|pa)|großmutter|großvater|eddy|flo|reed|rocko|sandy|shelley)\b/i;
@@ -2159,15 +2165,16 @@ db.catch(() => {});
 const store = async f => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('clips', 'readwrite'); f(t.objectStore('clips')); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
 db.then(d => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const u = q.result; if (!u) return own_(); if (ALLKEYS.includes(String(u.key))) clips[u.key] = new Int16Array(u.value); u.continue(); }; }).catch(() => {});
 const ALLKEYS = Object.values(PACK).flatMap(p => p[1]);
+let festweg = 'lädt noch';
 (async () => { /* mitgelieferte Stimme laden: Satz -> mp3 als base64 */
   try {
-    const o = window.STIMME || await (await fetch('stimme.json')).json(), a = new OfflineAudioContext(1, 1, HZ);
+    const o = window.STIMME || await (await fetch('stimme.json')).json(), a = new OfflineAudioContext(1, 1, HZ); festweg = '';
     for (const k in o) try {
       const raw = Uint8Array.from(atob(o[k]), c => c.charCodeAt(0)).buffer, b = await new Promise((ok, no) => { a.decodeAudioData(raw, ok, no)?.catch?.(no); });
       fest[k] = Int16Array.from(b.getChannelData(0), v => Math.max(-1, Math.min(1, v)) * 32767);
-    } catch {}
-    own_();
-  } catch {}
+    } catch (e) { festweg = String(e?.message || e || 'Format'); }
+  } catch (e) { festweg = String(e?.message || e); }
+  own_();
 })();
 async function save(map) { /* erst merken, dann dauerhaft sichern */
   Object.assign(clips, map); setOwn(true);
@@ -2204,8 +2211,8 @@ function card() {
   $('rec').textContent = live ? 'Stopp' : clips[k] ? 'Neu aufnehmen' : 'Aufnehmen'; $('rec').classList.toggle('live', live);
   $('list').innerHTML = l.map((x, i) => `<button data-i="${i}" class="${clips[x] ? 'ok' : ''} ${i === cur ? 'cur' : ''}">${spruch(x)}${clips[x] ? ' ✓' : ''}</button>`).join('');
 }
-function setup() { hush(); show('voice'); $('voice').scrollTop = 0; note(''); note('', false, 'msg2'); voices(); own_(); }
-function leave() { hush(); if (recorder?.state === 'recording') { recorder.onstop = null; recorder.stop(); } recorder = null; mic?.getTracks().forEach(t => t.stop()); mic = null; }
+function setup() { hush(); show('voice'); $('voice').scrollTop = 0; note(''); note('', false, 'msg2'); note('', false, 'msg3'); voices(); own_(); }
+function leave() { hush(); if (recorder?.state === 'recording') { recorder.onstop = null; recorder.stop(); } recorder = null; mic?.getTracks().forEach(t => t.stop()); mic = null; tonart('playback'); }
 
 /* Datei -> Mono, 22050 Hz */
 async function decode(file) {
@@ -2258,6 +2265,16 @@ function cuts() {
 }
 $('vo').onclick = setup;
 $('own').onclick = () => { setOwn(!own); };
+$('probe').onclick = () => {
+  const p = clips.kgut, m = (t, bad) => note(t, bad, 'msg3'); hush();
+  if (!p) return m('Die eingebaute Stimme ist nicht geladen' + (festweg ? ` (${festweg})` : '') + '. Tippe auf „Neueste Version holen“.', true);
+  if (mute) return m('Der Ton im Spiel ist aus. Tippe oben rechts auf den Lautsprecher.', true);
+  if (!own) setOwn(true);
+  play(p); m('Du müsstest jetzt „Guten Appetit!“ hören.');
+  setTimeout(() => { if (ac?.state !== 'running') m(`Das Gerät spielt gerade keinen Ton ab (${ac?.state}). Schließe das Spiel ganz und öffne es neu.`, true); }, 900);
+};
+$('frisch').hidden = !/^http/.test(location.protocol) || self !== top;
+$('frisch').onclick = () => { if (navigator.onLine) location.href = 'neu.html'; else note('Dafür braucht das Gerät Internet.', true, 'msg3'); };
 $('pk').onclick = e => { const b = e.target.closest('[data-p]'); if (!b || recorder?.state === 'recording') return; pack = b.dataset.p; cur = Math.max(0, PACK[pack][1].findIndex(k => !clips[k])); found = []; cuts(); note(''); card(); };
 $('list').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || recorder?.state === 'recording') return; cur = +b.dataset.i; note(''); card(); hush(); if (clips[key()]) play(clips[key()]); $('card').scrollIntoView({block: 'nearest'}); };
 $('prev').onclick = () => { cur--; note(''); card(); }; $('nxt').onclick = () => { cur++; note(''); card(); };
@@ -2266,7 +2283,7 @@ $('rec').onclick = async () => {
   if (recorder?.state === 'recording') return recorder.stop();
   hush(); $('rec').disabled = true;
   try {
-    mic = mic?.active ? mic : await navigator.mediaDevices.getUserMedia({audio: true});
+    tonart('play-and-record'); mic = mic?.active ? mic : await navigator.mediaDevices.getUserMedia({audio: true});
     if (document.body.dataset.v !== 'voice') return leave();
     const k = key(), parts = [], r = recorder = new MediaRecorder(mic);
     r.ondataavailable = e => parts.push(e.data);
@@ -2368,7 +2385,10 @@ hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; 
 if ('serviceWorker' in navigator) {
   const alt = navigator.serviceWorker.controller; let einmal = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (alt && !einmal && document.body.dataset.v === 'start') { einmal = true; location.reload(); } });
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => {
+    /* iOS holt die App oft nur aus dem Hintergrund: dann auch nach Neuem schauen */
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+  }).catch(() => {});
 }
 </script>
 </body>
