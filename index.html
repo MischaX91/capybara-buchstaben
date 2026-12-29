@@ -190,7 +190,7 @@ body[data-v=voice] #moon{display:none}#cut,#own-n{scroll-margin-top:84px}
 /* App-Gefühl: feststehendes Bild, kein Zoomen, kein Wegschieben, Platz für Uhr und Akku */
 :root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
 html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-#grid,#cook,#camp,#rooms,#voice{touch-action:pan-y;overscroll-behavior:contain}
+#grid,#cook,#camp,#rooms,#teich,#bilder,#voice{touch-action:pan-y;overscroll-behavior:contain}
 .v{top:var(--so)}
 nav{top:calc(12px + var(--so))!important}
 svg,img{-webkit-user-drag:none}
@@ -950,6 +950,369 @@ $('ab').addEventListener('pointermove', e => { if (e.pointerId !== finger || !F?
 for (const n of ['pointerup', 'pointercancel']) $('ab').addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; F?.do?.up?.(wo(e)); });
 $('opa').onclick = () => { pling(); teich(); };
 return {teich, angeln, lauf, TOUR, get F() { return F; }};
+};
+</script>
+<script>/* „Malen“ (Ausmalbilder) für „Capybara Buchstaben“. index.html ruft Malen(...) mit seinen Helfern auf. */
+window.Malen = ({$, TXT, PACK, inner, capy, say, show, later, keep, tone, pling, fanfare, squeak}) => {
+/* Level 1: Felder ausmalen, der Stift bleibt im Feld. Level 2: erst fehlende Linien ergänzen, dann frei ausmalen.
+   Level 3: ein einfaches Bild auf ein leeres Blatt abmalen, danach Vergleich.
+   Neues Bild: Eintrag in BILD. f = Felder von hinten nach vorn [Farbe, Pfad], l = Linien, p = Punkte [x, y, r],
+   fehlt = was in Level 2 fehlt [Feld, von, bis] (Anteil des Umrisses; 'l0' = Linie 0), ab = einfache Fassung für Level 3. */
+const TX = {
+  mbwahl: 'Welches Bild möchtest du malen?',
+  mbl1: 'Level eins. Male die Felder bunt aus!', mbl2: 'Level zwei. Male erst die fehlenden Linien und dann alles bunt!', mbl3: 'Level drei. Schau genau hin und male das Bild ab!',
+  mbaus: 'Such dir eine Farbe aus und male die Felder aus!', mblin: 'Hier fehlen Linien. Male auf den Punkten entlang!', mbbunt: 'Alle Linien sind da! Jetzt male das Bild bunt aus.',
+  mbab: 'Schau dir das Bild an und male es auf das leere Blatt!', mbhaken: 'Alles ist bunt! Tippe auf den grünen Haken.',
+  mbfehlt: 'Schau noch mal genau hin. Da fehlt noch etwas!', mbleer: 'Male erst etwas auf das Blatt!', mbfein: 'Was für ein schönes Bild! Das hast du toll gemacht!',
+  mbrot: 'Rot!', mborange: 'Orange!', mbgelb: 'Gelb!', mbhellgruen: 'Hellgrün!', mbgruen: 'Grün!', mbhellblau: 'Hellblau!', mbblau: 'Blau!', mblila: 'Lila!', mbrosa: 'Rosa!', mbbraun: 'Braun!', mbschwarz: 'Schwarz!', mbweiss: 'Weiß!'
+};
+PACK.mal = ['Malspiel', Object.keys(TX)]; Object.assign(TXT, TX);
+const FARBE = {rot: '#e0402f', orange: '#ff8a1f', gelb: '#ffd23c', hellgruen: '#a5d44c', gruen: '#3f9a3f', hellblau: '#7cc9ee', blau: '#2f6fc4', lila: '#8d55c0', rosa: '#ff8fb3', braun: '#94602f', schwarz: '#2e2620', weiss: '#ffffff'};
+const TINTE = '#4a2a14', PAPIER = '#fff4df';
+
+/* ---------- Bilder ---------- */
+const e = (x, y, a, b = a) => `M${x - a} ${y}A${a} ${b} 0 1 1 ${x + a} ${y}A${a} ${b} 0 1 1 ${x - a} ${y}Z`;
+const spiegel = d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => `${+(400 - x).toFixed(1)} ${y}`);
+const gross = d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => `${+(x * 1.75 + 15).toFixed(1)} ${+(y * 1.75 + 100).toFixed(1)}`);
+const stern = (x, y, r) => 'M' + [...Array(10)].map((_, i) => { const q = i % 2 ? r * .48 : r, w = -Math.PI / 2 + i * Math.PI / 5; return `${(x + q * Math.cos(w)).toFixed(1)} ${(y + q * Math.sin(w)).toFixed(1)}`; }).join('L') + 'Z';
+const F = FARBE, HAUT = '#ffe0a3', FELL = '#b27a48', FELL2 = '#94602f', GRAS = '#7fbe4e', WASSER = '#58c7c2';
+const FLUGO = 'M192 170Q150 55 82 66Q22 80 40 150Q62 215 192 198Z', FLUGU = 'M192 206Q100 200 74 258Q66 332 130 336Q182 320 192 236Z';
+const BEIN = x => `M${x} 98L${x + 20} 98L${x + 20} 131Q${x + 10} 143 ${x} 131Z`;
+const BILD = [
+  {id: 'fisch', name: 'Fisch', bg: '#bfe6ee', f: [
+    [GRAS, 'M36 400Q16 362 40 332Q52 308 42 280Q80 310 68 345Q62 372 76 400Z'], [F.orange, 'M296 200Q330 130 374 118Q350 200 374 282Q330 270 296 200Z'], [F.orange, 'M136 136Q182 54 254 92L240 142Z'],
+    [F.gelb, e(180, 200, 140, 90)], [F.orange, 'M100 126.100A140 90 0 0 0 100 273.900Q150 200 100 126.100Z'], [F.rot, 'M190 110.200A140 90 0 0 1 235 117.200Q265 200 235 282.800A140 90 0 0 1 190 289.800Q220 200 190 110.200Z'],
+    [F.orange, 'M146 214Q186 182 214 226Q184 262 146 214Z'], ['#e9f8fb', e(40, 66, 24)], ['#e9f8fb', e(88, 34, 16)]],
+    l: ['M50 224Q66 236 82 224'], p: [[88, 180, 9]], fehlt: [[3, .52, .72], [1, .3, .72], [2, .05, .42]],
+    ab: {f: [[F.orange, 'M290 200L372 122L372 278Z'], [F.gelb, e(180, 200, 128, 84)]], l: ['M170 118Q206 200 170 282'], p: [[104, 178, 11]]}},
+  {id: 'haus', name: 'Haus', bg: '#d8eefa', f: [
+    [F.gelb, e(338, 62, 36)], ['#ffffff', 'M50 96Q26 96 26 76Q28 56 50 58Q58 36 82 42Q100 46 104 62Q126 62 126 80Q124 96 104 96Z'], ['#c96a4a', 'M254 66H296V160H254Z'],
+    [HAUT, 'M90 180H310V352H90Z'], [F.rot, 'M52 190L200 72L348 190Z'], [F.braun, 'M172 352V262Q200 232 228 262V352Z'], [F.hellblau, 'M108 216H156V264H108Z'], [F.hellblau, 'M244 216H292V264H244Z'], [GRAS, 'M-6 352H406V406H-6Z']],
+    l: ['M132 216V264M108 240H156', 'M268 216V264M244 240H292'], p: [[214, 304, 5]], fehlt: [[4, 0, .335], [3, .285, .5], [5, .3, .5]],
+    ab: {f: [[HAUT, 'M100 190H300V350H100Z'], [F.rot, 'M66 190L200 70L334 190Z'], [F.braun, 'M176 350V266H224V350Z'], [F.hellblau, 'M122 222H164V264H122Z']], l: [], p: []}},
+  {id: 'blume', name: 'Blume', bg: '#e8f5d8', f: [
+    [F.gruen, 'M190 176H210V320H190Z'], [F.hellgruen, 'M210 280Q236 214 304 226Q292 292 210 280Z'], [F.hellgruen, 'M190 262Q168 204 104 212Q112 272 190 262Z'],
+    ...[[269, 138], [234.500, 197.800], [165.500, 197.800], [131, 138], [165.500, 78.200], [234.500, 78.200]].map(([x, y], i) => [i % 2 ? F.rosa : F.rot, e(x, y, 39)]),
+    [F.gelb, e(200, 138, 42)], ['#c96a4a', 'M136 306H264L244 384H156Z'], ['#e08a62', 'M122 290H278V318H122Z']],
+    l: ['M184 146Q200 162 216 146'], p: [[187, 129, 5], [213, 129, 5]], fehlt: [[3, .55, .98], [6, .02, .45], [1, .02, .5], [10, .47, .8]],
+    ab: {f: [[F.rot, e(200, 72, 36)], [F.rot, e(262, 122, 36)], [F.rot, e(238, 194, 36)], [F.rot, e(162, 194, 36)], [F.rot, e(138, 122, 36)], [F.gelb, e(200, 138, 40)], [F.hellgruen, 'M203 330Q230 268 300 276Q280 340 203 330Z']], l: ['M200 230V372'], p: []}},
+  {id: 'falter', name: 'Schmetterling', bg: '#e4f2ff', f: [
+    [F.orange, FLUGO], [F.orange, spiegel(FLUGO)], [F.lila, FLUGU], [F.lila, spiegel(FLUGU)], [F.gelb, e(100, 128, 27)], [F.gelb, e(300, 128, 27)], [F.rosa, e(122, 276, 23)], [F.rosa, e(278, 276, 23)],
+    [F.braun, e(200, 212, 17, 80)], [F.braun, e(200, 118, 23)]],
+    l: ['M192 97Q182 58 152 48', 'M208 97Q218 58 248 48', 'M191 125Q200 133 209 125'], p: [[152, 48, 7], [248, 48, 7], [192, 114, 4], [208, 114, 4]], fehlt: [[1, .3, .75], [3, .28, .75], [5, 0, .97]],
+    ab: {f: [[F.orange, e(128, 146, 58)], [F.orange, e(272, 146, 58)], [F.lila, e(142, 258, 46)], [F.lila, e(258, 258, 46)], [F.braun, e(200, 200, 20, 104)]], l: ['M192 100Q184 60 156 46', 'M208 100Q216 60 244 46'], p: []}},
+  {id: 'eis', name: 'Eis', bg: '#ffeef3', f: [
+    [F.rot, e(212, 40, 22)], [F.rosa, e(146, 160, 54)], [F.hellgruen, e(254, 160, 54)], [F.gelb, e(200, 104, 55)], ['#e0a55c', 'M130 220H270L200 388Z'], ['#c98a45', 'M116 202Q200 214 284 202V232Q200 244 116 232Z']],
+    l: ['M164 240L230 316', 'M204 240L248 272', 'M236 240L170 316', 'M196 240L152 272', 'M176 84L186 94', 'M206 74L200 88', 'M228 100L218 110', 'M190 116L202 122'], p: [], fehlt: [[4, .3, .68], [3, .02, .4], [1, .03, .2]],
+    ab: {f: [[F.rot, e(200, 58, 24)], [F.rosa, e(200, 146, 66)], ['#e0a55c', 'M128 190H272L200 372Z']], l: [], p: []}},
+  {id: 'auto', name: 'Auto', bg: '#dff0fa', f: [
+    [F.gelb, e(56, 62, 34)], ['#b9b4ac', 'M-6 316H406V406H-6Z'], [F.rot, 'M32 296V252Q34 214 74 210L112 205L150 142Q156 132 170 132H258Q272 132 280 144L318 205L350 211Q372 218 372 246V296Z'],
+    [F.hellblau, 'M134 205L166 152H206V205Z'], [F.hellblau, 'M220 152H254L288 205H220Z'], ['#4c4640', e(114, 294, 42)], ['#4c4640', e(294, 294, 42)], ['#e8e6e0', e(114, 294, 18)], ['#e8e6e0', e(294, 294, 18)], [F.gelb, e(350, 238, 13)]],
+    l: ['M213 205V292', 'M228 226H248', 'M20 366H90M150 366H220M280 366H350'], p: [], fehlt: [[2, .21, .5], [5, .48, .98], [4, .28, .62]],
+    ab: {f: [[F.blau, 'M120 200L156 124H258L294 200Z'], [F.blau, 'M44 200H356V288H44Z'], ['#4c4640', e(116, 290, 42)], ['#4c4640', e(284, 290, 42)]], l: [], p: []}},
+  {id: 'rakete', name: 'Rakete', bg: '#cfd6f5', f: [
+    [F.gelb, stern(334, 78, 38)], [F.gelb, stern(62, 250, 30)], [F.hellgruen, e(70, 90, 38)], [F.orange, 'M162 280H238Q246 330 200 386Q154 330 162 280Z'], [F.gelb, 'M181 290H219Q222 320 200 352Q178 320 181 290Z'],
+    [F.rot, 'M148 188Q88 226 92 312L152 272Z'], [F.rot, spiegel('M148 188Q88 226 92 312L152 272Z')], ['#eef1f4', 'M200 40Q265 110 255 270L145 270Q135 110 200 40Z'], [F.rot, 'M200 40Q232.500 75 246.300 132.500L153.700 132.500Q167.500 75 200 40Z'], ['#9aa3ad', 'M150 264H250V290H150Z'], [F.hellblau, e(200, 186, 30)]],
+    l: ['M22 104Q70 122 120 78'], p: [], fehlt: [[7, .1, .345], [6, .06, .5], [0, .1, .6]],
+    ab: {f: [[F.orange, 'M170 290H230L200 366Z'], [F.rot, 'M150 200L84 290H150Z'], [F.rot, 'M250 200L316 290H250Z'], ['#eef1f4', 'M150 130H250V290H150Z'], [F.rot, 'M150 130L200 36L250 130Z'], [F.hellblau, e(200, 194, 28)]], l: [], p: []}},
+  {id: 'kapi', name: 'Capybara', bg: '#e3f3fb', f: [
+    [F.gelb, e(64, 66, 36)], [WASSER, 'M-6 250Q200 226 406 250V340H-6Z'], [GRAS, 'M-6 322Q200 304 406 322V406H-6Z'], [FELL2, gross(BEIN(54)) + gross(BEIN(126))], [FELL, gross(BEIN(33)) + gross(BEIN(104))],
+    [FELL, gross('M24 90C20 50 58 32 100 34C134 35 154 48 156 78C157 110 132 121 90 121C48 121 27 114 24 90Z')], [FELL2, e(244, 134, 17, 21)], [FELL, gross('M116 42C118 24 138 15 158 18C176 20 193 25 194 42C195 60 190 72 176 74C158 78 136 79 124 69C116 62 115 52 116 42Z')],
+    [FELL2, gross('M174 22C188 25 194 32 194 44C195 60 189 72 176 74C170 75 168 70 168 62C169 46 168 34 174 22Z')], [F.gruen, gross('M147 -16Q156 -30 168 -20Q159 -8 147 -16Z')], [F.orange, e(270, 101, 29)]],
+    l: [gross('M190 56Q181 64 172 59')], p: [[288, 162, 8], [342, 160, 6]], fehlt: [[5, .02, .3], [7, .1, .32], [10, .1, .6]],
+    ab: {f: [[FELL, 'M92 250H126V340H92Z'], [FELL, 'M206 250H240V340H206Z'], [FELL, e(166, 214, 116, 74)], [FELL, e(288, 152, 66, 48)], [F.orange, e(284, 76, 28)]], l: [], p: [[306, 138, 8]]}}
+];
+
+/* ---------- Seite ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style data-malen>
+body[data-v=bilder] #bilder,body[data-v=malen] #malen{display:flex}
+#bilder{flex-direction:column;align-items:center;overflow-y:auto;padding:88px 14px 40px;-webkit-overflow-scrolling:touch}
+#mlv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,760px);margin-bottom:44px;flex:none}
+#blaetter{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:34px 14px;width:min(100%,860px)}@media (min-width:700px){#blaetter{grid-template-columns:repeat(4,1fr)}}
+#blaetter .bi{display:block;width:100%;aspect-ratio:1;border-radius:18px;background:${PAPIER}}
+#malen{flex-direction:column;align-items:center;gap:12px;padding:78px 12px 14px}
+#mflaeche{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column}
+#blatt{position:relative;flex:none;border-radius:28px;box-shadow:0 8px 0 #d9b98a;background:${PAPIER};overflow:hidden;touch-action:none;cursor:crosshair}
+#blatt canvas,#blatt svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#blatt canvas{pointer-events:none}
+#vorlage{flex:none;border-radius:24px;background:#fff;border:6px solid #c98a45;overflow:hidden;display:none}#vorlage svg{display:block;width:100%;height:100%}#malen.ab #vorlage{display:block}
+#mzeug{flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 14px;width:min(100%,760px)}
+#stifte{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;width:min(100%,700px);transition:opacity .3s}
+#stifte button{height:86px;overflow:hidden;border-radius:12px;padding:0}#stifte svg{display:block;width:100%;height:124px;transform:translateY(14px);transition:transform .15s}#stifte [aria-pressed=true] svg{transform:translateY(3px)}#stifte [aria-pressed=true]{background:#fffaf0;box-shadow:0 0 0 4px var(--or)}
+#malen.linie #stifte{display:none}#malen.linie #mdick{display:none}
+#mtools{display:flex;gap:12px;align-items:center;min-height:64px}#mtools .ic{width:62px;height:62px}#mtools .ic svg{width:38px;height:38px}#mtools [aria-pressed=true]{background:var(--or);box-shadow:0 5px 0 #c85f06;outline:4px solid #fff}
+#mtools .ic:disabled{opacity:.4;cursor:default}
+#mfin{background:#3f9a3f!important;box-shadow:0 5px 0 #2a6f2a!important}#mfin svg{stroke:#fff;stroke-width:3.400}#mfin[hidden]{display:none}
+.blink{animation:blink .7s ease-in-out infinite alternate}@keyframes blink{from{opacity:.1}to{opacity:.95}}
+#mwin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.800vh;padding:76px 14px 20px;background:rgba(255,240,207,.95);text-align:center;z-index:3}
+#mwin.on{display:flex}#mwin p{margin:0;font-size:clamp(32px,8.500vw,56px);line-height:1.05}
+#mrahmen{display:flex;justify-content:center;align-items:center;gap:16px}#mrahmen>*{width:min(74vw,42vh,440px);aspect-ratio:1;border:12px solid #c98a45;border-radius:16px;background:${PAPIER};animation:pop .5s}#mrahmen .klein{width:min(30vw,22vh,220px);border-width:7px}
+#msterne{display:flex;gap:10px}#msterne:empty{display:none}#msterne svg{width:clamp(46px,12vw,68px);fill:#ffc42e;stroke:#c98500;stroke-width:1.200;stroke-linejoin:round;animation:pop .5s}#msterne .off{fill:#e8d9bb;stroke:#cbb68c}
+#mteam{display:flex;justify-content:center;gap:6px;width:min(80%,330px)}#mteam .c{width:32%}
+#bunt{flex:1 1 100%;max-width:598px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:clamp(24px,6.400vw,44px);padding:8px 14px 12px;background:#fdeaf2}#bunt b{color:#a83a72}#bunt svg{width:34%;max-height:58px}
+@media (min-width:600px) and (min-height:521px){.signs #auf,.signs #opa,.signs #bunt{flex:1 1 28%;min-width:0;flex-direction:column;gap:2px;font-size:28px;padding:10px 6px 12px}.signs #bunt svg{width:80%;max-height:54px}}
+@media (orientation:landscape){#malen{flex-direction:row;align-items:stretch;padding:78px 16px 16px}#mflaeche{flex-direction:row}#mzeug{width:168px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:16px}
+#stifte{grid-template-columns:repeat(2,1fr);gap:7px 10px;width:168px}#stifte button{position:relative;height:min(8.200vh,58px)}#stifte svg{position:absolute;width:52px;height:120px;left:calc(50% - 26px);top:calc(50% - 60px);transform:translateX(34px) rotate(-90deg)}#stifte [aria-pressed=true] svg{transform:translateX(23px) rotate(-90deg)}
+#mtools{flex-wrap:wrap;justify-content:center}}
+@media (max-width:520px) and (orientation:portrait){#stifte{grid-template-columns:repeat(6,minmax(0,1fr))}#stifte button{height:60px}#stifte svg{height:110px;transform:translateY(8px)}#mtools .ic{width:54px;height:54px}}
+@media (max-height:520px){#malen{padding:8px 12px 12px 78px!important}#mzeug{padding-top:64px;gap:8px}#stifte{gap:2px 8px}#stifte button{height:28px}#stifte svg{width:30px;height:70px;left:calc(50% - 15px);top:calc(50% - 35px);transform:translateX(0) rotate(-90deg)}#stifte [aria-pressed=true] svg{transform:translateX(-4px) rotate(-90deg)}#mtools{gap:8px;min-height:0}#mtools .ic{width:46px;height:46px}#mtools .ic svg{width:28px;height:28px}#blatt{border-radius:18px}#mwin{padding:8px;gap:6px}#mteam{display:none}.signs #bunt{flex:1;flex-direction:column;gap:2px;font-size:18px;padding:8px 4px}.signs #koch,.signs #krieg{font-size:21px}#bunt svg{width:100%;max-height:54px}}
+</style>`);
+const IC = (d, id, name) => `<button class="ic" id="${id}" aria-label="${name}"><svg viewBox="0 0 24 24">${d}</svg></button>`;
+document.querySelector('.signs').insertAdjacentHTML('beforeend', '<button class="sign" id="bunt" aria-label="Malen"></button>');
+$('tidy').insertAdjacentHTML('afterend', `<section class="v" id="bilder"><div id="mlv" role="group" aria-label="Level">
+<button class="l" data-m="1"><svg viewBox="0 0 80 50" aria-hidden="true"><circle cx="40" cy="25" r="20" fill="#ffd23c" stroke="${TINTE}" stroke-width="3.500"/><path d="M27 20L36 34L42 16L52 33" stroke="#ff8a1f" stroke-width="7"/></svg><b>1</b>Ausmalen</button>
+<button class="l" data-m="2"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M40 5A20 20 0 0 0 40 45" stroke="${TINTE}" stroke-width="4"/><path d="M46 6A20 20 0 0 1 46 44" stroke="#ff8a1f" stroke-width="5" stroke-dasharray=".1 9"/></svg><b>2</b>Linien ergänzen</button>
+<button class="l" data-m="3"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="3" y="8" width="32" height="34" rx="5" fill="#fff" stroke="#c98a45" stroke-width="3.500"/><circle cx="19" cy="25" r="9" fill="#ffd23c" stroke="${TINTE}" stroke-width="2.500"/><rect x="45" y="8" width="32" height="34" rx="5" fill="#fff" stroke="#d9b98a" stroke-width="3"/><path d="M61 16A9 9 0 1 0 70 25" stroke="${TINTE}" stroke-width="3"/></svg><b>3</b>Abmalen</button>
+</div><div id="blaetter"></div></section>
+<section class="v" id="malen"><div id="mflaeche"><div id="vorlage"></div><div id="blatt"><canvas id="mfarbe" width="1200" height="1200"></canvas><canvas id="mlinie" width="1200" height="1200"></canvas><svg id="mo" viewBox="0 0 400 400" role="img" aria-label="Malblatt"></svg></div></div>
+<div id="mzeug"><div id="stifte" role="group" aria-label="Farben">${Object.entries(FARBE).map(([k, c]) => `<button data-c="${k}" aria-label="${TX['mb' + k].slice(0, -1)}"><svg viewBox="0 0 40 92" aria-hidden="true"><path d="M5 27L20 2L35 27V96H5Z" fill="#f3d3a0" stroke="${TINTE}" stroke-width="2.500" stroke-linejoin="round"/><path d="M12.800 14L20 2L27.200 14Q20 18 12.800 14Z" fill="${c}" stroke="${TINTE}" stroke-width="2" stroke-linejoin="round"/><path d="M5 27Q10 21 15 27Q20 21 25 27Q30 21 35 27V96H5Z" fill="${c}" stroke="${TINTE}" stroke-width="2.500" stroke-linejoin="round"/><path d="M15 32V96" stroke="#fff" stroke-opacity=".35" stroke-width="4"/></svg></button>`).join('')}</div>
+<div id="mtools">${IC('<path d="M9 7L4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-2"/>', 'mback', 'Einen Schritt zurück')}${IC('<circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="16" cy="12" r="5.500" fill="currentColor"/>', 'mdick', 'Dicker oder dünner Stift')}${IC('<path d="M9 20h11M5.500 16.500l-1.800-1.800a2 2 0 0 1 0-2.800l8.200-8.200a2 2 0 0 1 2.800 0l4.600 4.600a2 2 0 0 1 0 2.800L11 19.500a2 2 0 0 1-2.600 0ZM8.500 7.500l7 7"/>', 'mrub', 'Radiergummi')}${IC('<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/>', 'mweg', 'Alles löschen')}${IC('<path d="M5 12.500l5 5L19.500 7"/>', 'mfin', 'Fertig')}</div></div>
+<div id="mwin"><p>Dein Kunstwerk!</p><div id="mrahmen"></div><div id="msterne" role="img"></div><div id="mteam"></div>
+<div class="go"><button class="ic" id="magain" aria-label="Noch einmal malen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+<button class="play" id="mnext" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M13 4.6a1 1 0 0 1 1.6-.8l8 7.4a1 1 0 0 1 0 1.6l-8 7.4a1 1 0 0 1-1.6-.8V15H3a1.5 1.5 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 3 9h10Z"/></svg></button></div></div></section>`);
+
+/* ---------- Helfer ---------- */
+const K = 3; /* Leinwandpunkte je Bildpunkt: 1200 / 400 */
+const cf = $('mfarbe').getContext('2d'), cl = $('mlinie').getContext('2d', {willReadFrequently: true});
+const NS = 'http://www.w3.org/2000/svg';
+const messen = d => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); return p; };
+/* Umriss als Punkte, auf Wunsch nur ein Stück davon */
+const punkte = (d, von = 0, bis = 1, weite = 4) => { const p = messen(d), n = p.getTotalLength(), a = n * von, l = n * (bis - von), z = Math.max(2, Math.round(l / weite)); return [...Array(z + 1)].map((_, i) => { const q = p.getPointAtLength(a + l * i / z); return [q.x, q.y]; }); };
+const zug = l => 'M' + l.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+const feld = (B, x) => typeof x === 'string' ? B.l[+x.slice(1)] : B.f[x][1];
+/* fehlende Linie: nur das längste sichtbare Stück, nichts unter anderen Feldern */
+function fehlstueck(B, [i, a, b]) {
+  const l = punkte(feld(B, i), a, b); if (typeof i === 'string') return l;
+  const vorn = B.f.slice(i + 1).map(f => new Path2D(f[1])); let best = [], lauf = [];
+  for (const p of l) { if (vorn.some(f => cf.isPointInPath(f, p[0], p[1]))) lauf = []; else { lauf.push(p); if (lauf.length > best.length) best = lauf; } }
+  return best;
+}
+const fertigbild = B => `<rect width="400" height="400" fill="${B.bg}"/>`;
+/* Bild als SVG: bunt oder nur Umrisse; luecke = Level 2 */
+function svg(B, bunt, luecke) {
+  const g = luecke ? B.fehlt.map(x => zug(fehlstueck(B, x))).join('') : '';
+  return `<svg class="bi" viewBox="0 0 400 400" aria-hidden="true">${bunt ? fertigbild(B) : ''}<g stroke="${TINTE}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${B.f.map(([c, d]) => `<path d="${d}" fill="${bunt ? c : PAPIER}"/>`).join('')}<path d="${B.l.join('') || 'M0 0'}" fill="none"/></g>${B.p.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${TINTE}"/>`).join('')}${g ? `<path d="${g}" fill="none" stroke="${PAPIER}" stroke-width="15"/><path d="${g}" fill="none" stroke="#ff8a1f" stroke-width="8" stroke-linecap="round" stroke-dasharray=".1 17"/>` : ''}</svg>`;
+}
+
+/* ---------- Auswahl ---------- */
+let stufe = 1, nr = 0, werke = {}, offen = {}; /* offen: angefangene Bilder, solange die App läuft */
+try { stufe = Math.min(3, Math.max(1, +localStorage.getItem('capy-mal-level') || 1)); werke = JSON.parse(localStorage.getItem('capy-mal') || '{}') || {}; } catch {}
+function bilder() {
+  show('bilder');
+  document.querySelectorAll('#mlv .l').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === stufe));
+  $('blaetter').innerHTML = BILD.map((B, i) => { const w = werke[stufe + B.id]; return `<button class="t dt ${w ? 'ok' : ''}" data-i="${i}" aria-label="${B.name} malen">${w ? `<img class="bi" src="${w}" alt="">` : stufe === 3 ? svg({...B.ab, bg: PAPIER}, true) : svg(B, false, stufe === 2)}<em>${B.name}</em>${w ? capy({top: 'o', fur: i % 3}) : ''}</button>`; }).join('');
+  $('bilder').scrollTop = 0;
+}
+
+/* ---------- Blatt ---------- */
+let M = null, farbe = 'rot', dick = true, rad = false;
+const RAST = 5, N = 80; /* Prüfpunkte alle 5 Bildpunkte */
+const strich = () => rad ? 15 : M.lin ? 4 : stufe === 1 ? (dick ? 17 : 8) : stufe === 2 ? (dick ? 14 : 6) : (dick ? 11 : 4.500);
+function malen(i = nr, neu) {
+  nr = i; show('malen'); $('mwin').classList.remove('on');
+  const B = BILD[i], key = stufe + B.id, V = stufe === 3 ? {...B.ab, bg: PAPIER} : B; if (neu) delete offen[key];
+  const alt = offen[key];
+  M = {B, V, key, ops: alt?.ops || [], frei: V.f.map(f => new Path2D(f[1])), wem: new Int8Array(N * N).fill(-1), zahl: V.f.map(() => 0), da: new Uint8Array(N * N), voll: {}, lin: null, on: null, t: performance.now(), tipp: 0, wink: false, zu: false};
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let k = V.f.length - 1; k >= 0; k--) if (cf.isPointInPath(M.frei[k], x * RAST + 2.5, y * RAST + 2.5)) { M.wem[y * N + x] = k; M.zahl[k]++; break; }
+  $('malen').classList.toggle('ab', stufe === 3);
+  $('vorlage').innerHTML = stufe === 3 ? svg(V, true) : '';
+  $('mo').innerHTML = '<g id="mlu"></g><g id="mtinte"></g><g id="mwink"></g>';
+  rad = false;
+  if (stufe === 2) {
+    M.lin = B.fehlt.map(x => { const p = fehlstueck(B, x); return {p, d: zug(p), ok: p.map(() => false), fertig: false}; });
+    if (alt?.lin) M.lin.forEach((l, j) => l.fertig = alt.lin[j]);
+    if (M.lin.every(l => l.fertig)) M.luecken = M.lin, M.lin = null;
+  }
+  linien(); nachmalen(); luecken(); knoepfe(); passe();
+  const k = stufe === 1 ? 'mbaus' : stufe === 3 ? 'mbab' : M.lin ? 'mblin' : 'mbbunt'; say(TX[k], [k]);
+  offen[key] = {ops: M.ops, lin: (M.lin || M.luecken)?.map(l => l.fertig)}; tick();
+}
+/* Umrisse: weiß gefüllt zeichnen (vorn verdeckt hinten), dann Weiß durchsichtig machen */
+function linien() {
+  cl.setTransform(1, 0, 0, 1, 0, 0); cl.globalCompositeOperation = 'source-over'; cl.clearRect(0, 0, 1200, 1200); if (stufe === 3) return;
+  cl.fillStyle = '#fff'; cl.fillRect(0, 0, 1200, 1200); cl.setTransform(K, 0, 0, K, 0, 0); cl.lineJoin = cl.lineCap = 'round'; cl.lineWidth = 5; cl.strokeStyle = '#000';
+  for (const p of M.frei) { cl.fillStyle = '#fff'; cl.fill(p); cl.stroke(p); }
+  for (const d of M.V.l) cl.stroke(new Path2D(d));
+  cl.fillStyle = '#000'; for (const [x, y, r] of M.V.p) cl.fill(new Path2D(e(x, y, r)));
+  const b = cl.getImageData(0, 0, 1200, 1200), q = b.data;
+  for (let i = 0; i < q.length; i += 4) { q[i + 3] = 255 - q[i]; q[i] = 74; q[i + 1] = 42; q[i + 2] = 20; }
+  cl.putImageData(b, 0, 0);
+  if (M.lin) { cl.globalCompositeOperation = 'destination-out'; cl.lineCap = 'butt'; cl.lineWidth = 9; for (const l of M.lin) if (!l.fertig) cl.stroke(new Path2D(l.d)); cl.globalCompositeOperation = 'source-over'; }
+}
+function luecken() {
+  $('mlu').innerHTML = (M.lin || []).filter(l => !l.fertig).map(l => `<path d="${l.d}" fill="none" stroke="#ff8a1f" stroke-width="7" stroke-linecap="round" stroke-dasharray=".1 15"/>${[l.p[0], l.p[l.p.length - 1]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ff8a1f" stroke="#fff" stroke-width="2.500"/>`).join('')}`).join('');
+  $('malen').classList.toggle('linie', !!M.lin);
+}
+/* nur das sichtbare Stück von Feld k; -1 = Hintergrund */
+function schnitt(k) {
+  if (k === undefined) return;
+  if (k >= 0) cf.clip(M.frei[k]);
+  for (let j = k + 1; j < M.frei.length; j++) { const p = new Path2D(); p.rect(-20, -20, 440, 440); p.addPath(M.frei[j]); cf.clip(p, 'evenodd'); }
+}
+const auf = o => { cf.save(); cf.setTransform(K, 0, 0, K, 0, 0); schnitt(o.k); cf.lineCap = cf.lineJoin = 'round'; cf.lineWidth = o.r * 2; cf.strokeStyle = cf.fillStyle = o.c || '#000'; cf.globalCompositeOperation = o.c ? 'source-over' : 'destination-out'; };
+function stueck(o, a, b) {
+  cf.beginPath(); cf.moveTo(a[0], a[1]); cf.lineTo(b[0] + .01, b[1]); cf.stroke();
+  const r = o.r, dx = b[0] - a[0], dy = b[1] - a[1], n = dx * dx + dy * dy || 1;
+  const x0 = Math.max(0, (Math.min(a[0], b[0]) - r) / RAST | 0), x1 = Math.min(N - 1, (Math.max(a[0], b[0]) + r) / RAST | 0), y0 = Math.max(0, (Math.min(a[1], b[1]) - r) / RAST | 0), y1 = Math.min(N - 1, (Math.max(a[1], b[1]) + r) / RAST | 0);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = y * N + x; if (o.k !== undefined && M.wem[i] !== o.k) continue;
+    const px = x * RAST + 2.5, py = y * RAST + 2.5, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / n));
+    if (Math.hypot(px - a[0] - dx * t, py - a[1] - dy * t) <= r + .5) M.da[i] = o.c ? 1 : 0;
+  }
+}
+function fuell(o) { cf.save(); cf.setTransform(K, 0, 0, K, 0, 0); schnitt(o.k); cf.globalCompositeOperation = 'destination-over'; cf.fillStyle = o.c; cf.fillRect(0, 0, 400, 400); cf.restore(); for (let i = 0; i < M.da.length; i++) if (M.wem[i] === o.k) M.da[i] = 1; }
+function eins(o) {
+  if (o.leer) { cf.setTransform(1, 0, 0, 1, 0, 0); cf.clearRect(0, 0, 1200, 1200); M.da.fill(0); }
+  else if (o.voll) fuell(o);
+  else { auf(o); o.p.forEach((p, i) => stueck(o, o.p[Math.max(0, i - 1)], p)); cf.restore(); }
+}
+function nachmalen() { eins({leer: 1}); M.ops.forEach(eins); zaehlen(); }
+function zaehlen() { const n = M.V.f.map(() => 0); for (let i = 0; i < M.da.length; i++) if (M.da[i] && M.wem[i] >= 0) n[M.wem[i]]++; M.ist = n; }
+const satt = k => M.ist[k] >= M.zahl[k];
+const alles = () => stufe < 3 && !M.lin && M.zahl.every((z, k) => satt(k));
+function knoepfe() {
+  document.querySelectorAll('#stifte button').forEach(b => b.setAttribute('aria-pressed', !rad && b.dataset.c === farbe));
+  $('mrub').setAttribute('aria-pressed', rad); $('mrub').hidden = $('mweg').hidden = $('mback').hidden = !!M.lin; for (const i of ['mrub', 'mweg', 'mback']) $(i).style.display = M.lin ? 'none' : '';
+  $('mback').disabled = !M.ops.length; $('mweg').disabled = !M.da.includes(1);
+  $('mdick').firstElementChild.innerHTML = `<circle cx="6" cy="12" r="2.500" ${dick ? 'stroke-width="1.500"' : 'fill="#ff8a1f"'}/><circle cx="16" cy="12" r="5.500" ${dick ? 'fill="#ff8a1f"' : 'stroke-width="1.500"'}/>`; $('mdick').setAttribute('aria-label', dick ? 'Dicker Stift' : 'Dünner Stift');
+  $('mfin').hidden = !(stufe === 3 ? M.da.includes(1) : alles()); $('mfin').classList.toggle('nudge', stufe < 3);
+}
+/* Blatt so groß wie möglich, in Level 3 mit der Vorlage daneben oder darüber */
+function passe() {
+  if (document.body.dataset.v !== 'malen') return;
+  const r = $('mflaeche').getBoundingClientRect(), quer = innerWidth > innerHeight; let a = Math.min(r.width, r.height - 8), v = 0;
+  if (stufe === 3) { if (quer) { a = Math.min(r.height - 8, (r.width - 12) * .6); v = Math.min(r.height - 8, r.width - 12 - a, a); } else { a = Math.min(r.width, (r.height - 20) * .62); v = Math.min(r.height - 20 - a, a); } }
+  $('blatt').style.width = $('blatt').style.height = Math.max(120, a | 0) + 'px'; $('vorlage').style.width = $('vorlage').style.height = Math.max(0, v | 0) + 'px';
+}
+addEventListener('resize', passe);
+
+/* ---------- Stift und Finger ---------- */
+/* Echter Stift geht vor: der Handballen wird übergangen. Stifte, die sich wie ein Finger melden, erkennt man
+   daran, dass sie sich bewegen: liegt der erste Finger still, übernimmt der nächste. */
+let stiftzeit = -1e9;
+const wo = (e, r) => [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 400];
+function abbruch() { /* angefangenen Strich des Handballens zurücknehmen */
+  const o = M.on; if (!o) return; M.on = null; $('mtinte').innerHTML = ''; if (o.lin) return; cf.restore(); nachmalen();
+}
+$('mo').addEventListener('pointerdown', e => {
+  if (!M || M.zu || e.button > 0) return; e.preventDefault();
+  const stift = e.pointerType === 'pen', t = performance.now();
+  if (stift) stiftzeit = t; else if (e.pointerType === 'touch' && t - stiftzeit < 4000) return;
+  if (M.on) { if (M.on.stift || !(stift || M.on.weit < 7)) return; abbruch(); }
+  try { $('mo').setPointerCapture(e.pointerId); } catch {}
+  const r = $('blatt').getBoundingClientRect(), p = wo(e, r); M.t = t; $('mwink').innerHTML = ''; M.wink = false;
+  if (M.lin) { M.on = {id: e.pointerId, stift, r, lin: true, p: [p], weit: 0}; tinte(); return spur(p, p); }
+  let k; if (stufe === 1) { k = -1; for (let j = M.frei.length - 1; j >= 0; j--) if (cf.isPointInPath(M.frei[j], p[0], p[1])) { k = j; break; } }
+  const o = {p: [p], r: strich(), c: rad ? null : FARBE[farbe], k};
+  M.on = {id: e.pointerId, stift, r, o, weit: 0}; auf(o); stueck(o, p, p);
+  if (rad) gummi(p);
+});
+$('mo').addEventListener('pointermove', e => {
+  const o = M?.on; if (e.pointerType === 'pen') stiftzeit = performance.now(); if (!o || o.id !== e.pointerId) return; M.t = performance.now();
+  const l = e.getCoalescedEvents?.() || [];
+  for (const q of l.length ? l : [e]) {
+    const p = wo(q, o.r), s = o.lin ? o.p : o.o.p, a = s[s.length - 1], w = Math.hypot(p[0] - a[0], p[1] - a[1]); if (w < 1) continue;
+    o.weit += w; s.push(p); if (o.lin) spur(a, p); else stueck(o.o, a, p);
+  }
+  if (o.lin) tinte(); else if (rad) gummi(o.o.p[o.o.p.length - 1]);
+});
+for (const n of ['pointerup', 'pointercancel']) $('mo').addEventListener(n, e => {
+  const o = M?.on; if (!o || o.id !== e.pointerId) return; if (o.stift) stiftzeit = performance.now();
+  if (n === 'pointercancel' && o.weit < 7) return abbruch();
+  M.on = null; $('mtinte').innerHTML = ''; if (o.lin) return linieFertig(o);
+  cf.restore(); M.ops.push(o.o); zaehlen();
+  /* fast volles Feld: den Rest füllt das Spiel */
+  if (o.o.c && stufe < 3) M.zahl.forEach((z, k) => { if (!satt(k) && M.ist[k] >= z * .9) { const f = {voll: 1, k, c: o.o.c}; M.ops.push(f); eins(f); neu(k); } });
+  zaehlen(); M.zahl.forEach((z, k) => { if (satt(k)) neu(k); else delete M.voll[k]; });
+  const fertig = alles(); if (fertig && !M.tipp) { M.tipp = 1; say(TX.mbhaken, ['mbhaken']); } else if (!fertig) M.tipp = 0;
+  knoepfe();
+});
+function neu(k) { if (M.voll[k]) return; M.voll[k] = 1; tone(523 + k * 30, 0, .12, 'sine'); tone(784 + k * 30, .09, .16, 'sine'); }
+const gummi = p => { $('mtinte').innerHTML = `<g transform="translate(${p[0]} ${p[1]}) rotate(-35)"><rect x="-22" y="-14" width="44" height="28" rx="7" fill="#ff9db0" stroke="#fff" stroke-width="3"/><path d="M2-14H15a7 7 0 0 1 7 7V7a7 7 0 0 1-7 7H2Z" fill="#4a7fc1"/></g>`; };
+const tinte = () => { $('mtinte').innerHTML = `<path d="${zug(M.on.p)}l.1 0" fill="none" stroke="${TINTE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`; };
+/* Level 2: welcher Teil der fehlenden Linien ist nachgezogen? */
+function spur(a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], n = dx * dx + dy * dy || 1;
+  for (const l of M.lin) if (!l.fertig) l.p.forEach((q, i) => { if (!l.ok[i]) { const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / n)); if (Math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dy * t) < 15) l.ok[i] = true; } });
+}
+function linieFertig(o) {
+  let neue = 0;
+  for (const l of M.lin) if (!l.fertig) { if (l.ok.filter(Boolean).length >= l.p.length * .9) { l.fertig = true; neue++; } else l.ok.fill(false); }
+  if (!neue) { if (o.weit > 20) { tone(196, 0, .14); tone(165, .12, .18); } return; }
+  offen[M.key].lin = M.lin.map(l => l.fertig); pling();
+  if (M.lin.every(l => l.fertig)) { M.luecken = M.lin; M.lin = null; say(TX.mbbunt, ['mbbunt']); }
+  linien(); luecken(); knoepfe(); passe();
+}
+/* Wer eine Weile nichts tut, bekommt einen Wink */
+function tick() {
+  const m = M; later(() => {
+    if (M !== m || M.zu) return;
+    if (!M.on && !M.wink && performance.now() - M.t > 6000) {
+      const l = M.lin?.find(l => !l.fertig), k = !M.lin && stufe < 3 ? M.zahl.findIndex((z, i) => !satt(i)) : -1;
+      if (l) $('mwink').innerHTML = `<circle r="11" fill="#1f858c" opacity=".9"><animateMotion dur="2.200s" repeatCount="indefinite" path="${l.d}"/></circle>`;
+      else if (k >= 0) $('mwink').innerHTML = `<path class="blink" d="${M.V.f[k][1]}" fill="none" stroke="#ff8a1f" stroke-width="7" stroke-linejoin="round"/>`;
+      M.wink = true;
+    }
+    tick();
+  }, 1500);
+}
+
+/* ---------- Level 3: Vergleich mit der Vorlage ----------
+   Das Gemalte wird auf die Größe der Vorlage gebracht; Ort und Größe sind egal. Weil ein vergessenes Teil am Rand
+   (Kirsche, Dach) die Größe verschiebt, wird auch probiert, ob das Bild ohne dieses Teil besser passt. */
+function vergleich() {
+  const V = M.V, D = N * N, sicht = V.f.map(([, d], k) => punkte(d, 0, 1, 6).filter(p => !M.frei.some((f, j) => j > k && cf.isPointInPath(f, p[0], p[1])))).concat(V.l.map(d => punkte(d, 0, 1, 6)));
+  const kasten = l => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of l) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a, b, Math.max(1, c - a), Math.max(1, d - b)]; };
+  const zelle = p => Math.max(0, Math.min(N - 1, p[1] / RAST | 0)) * N + Math.max(0, Math.min(N - 1, p[0] / RAST | 0));
+  const dehn = (l, r) => { const k = new Uint8Array(D), z = Math.ceil(r); for (const p of l) { const x = p[0] / RAST | 0, y = p[1] / RAST | 0; for (let j = -z; j <= z; j++) for (let i = -z; i <= z; i++) if (i * i + j * j <= r * r && x + i >= 0 && x + i < N && y + j >= 0 && y + j < N) k[(y + j) * N + x + i] = 1; } return k; };
+  const ink = []; for (let i = 0; i < D; i++) if (M.da[i]) ink.push([i % N * RAST + 2.5, (i / N | 0) * RAST + 2.5]);
+  if (ink.length < 24) return null;
+  const q = kasten(ink), alle = sicht.flat(), nah = dehn(alle, 4), innen = Uint8Array.from(M.wem, w => w >= 0 ? 1 : 0);
+  /* eigen: Punkte eines Teils, die nicht dicht an einem anderen liegen */
+  const eigen = sicht.map((l, k) => { const o = dehn(sicht.filter((_, j) => j !== k).flat(), 4), e = l.filter(p => !o[zelle(p)]); return e.length > 3 ? e : l; });
+  const probe = ohne => {
+    const v = kasten(sicht.filter((_, j) => j !== ohne).flat()), m = ink.map(p => [(p[0] - q[0]) / q[2] * v[2] + v[0], (p[1] - q[1]) / q[3] * v[3] + v[1]]), karte = dehn(m, 2.3);
+    const teil = eigen.map(l => l.filter(p => karte[zelle(p)]).length / (l.length || 1)), rest = teil.filter((_, j) => j !== ohne);
+    const drin = m.filter(p => nah[zelle(p)] || innen[zelle(p)]).length / m.length, form = q[2] / q[3] / (v[2] / v[3]);
+    return {teil, drin, form, v, m, mittel: rest.reduce((a, b) => a + b, 0) / rest.length, wert: rest.reduce((a, b) => a + b, 0) / rest.length + drin - Math.abs(Math.log(form)) * .5};
+  };
+  let b = probe(-1), ohne = -1; for (let k = 0; k < sicht.length; k++) { const c = probe(k); if (c.teil[k] < .5 && c.wert > b.wert + .05) { b = c; ohne = k; } }
+  const fehlt = ohne >= 0 ? ohne : b.teil.reduce((a, t, i) => t < .5 && (a < 0 || t < b.teil[a]) ? i : a, -1);
+  /* Gekritzel: auch rundherum ist alles voll */
+  const dicht = dehn(b.m, 1); let leer = 0, voll = 0; for (let y = b.v[1] / RAST | 0; y < (b.v[1] + b.v[3]) / RAST && y < N; y++) for (let x = b.v[0] / RAST | 0; x < (b.v[0] + b.v[2]) / RAST && x < N; x++) if (!nah[y * N + x] && !innen[y * N + x]) { leer++; voll += dicht[y * N + x]; }
+  const aussen = leer > 20 ? voll / leer : 0, bunt = new Set(M.ops.filter(o => o.c).map(o => o.c)).size;
+  return {...b, m: 0, fehlt, aussen, sterne: aussen > .45 ? 1 : fehlt < 0 && b.mittel > .8 && b.drin > .8 && bunt > 1 && b.form > .5 && b.form < 2 ? 3 : b.mittel > .6 && b.drin > .6 ? 2 : 1};
+}
+function fertig() {
+  if (M.zu || M.on) return; let st = 0;
+  if (stufe === 3) {
+    const v = vergleich(); if (!v) return say(TX.mbleer, ['mbleer']);
+    /* einmal zeigen, was fehlt; beim zweiten Mal ist es gut, wie es ist */
+    if (v.fehlt >= 0 && !M.tipp) { M.tipp = 1; const d = v.fehlt < M.V.f.length ? M.V.f[v.fehlt][1] : M.V.l[v.fehlt - M.V.f.length]; $('vorlage').firstElementChild.insertAdjacentHTML('beforeend', `<path class="blink" d="${d}" fill="none" stroke="#ff8a1f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`); later(() => $('vorlage').querySelector('.blink')?.remove(), 7000); tone(330, 0, .14); tone(294, .13, .2); return say(TX.mbfehlt, ['mbfehlt']); }
+    st = v.sterne;
+  }
+  M.zu = true; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 1200; g.fillStyle = PAPIER; g.fillRect(0, 0, 1200, 1200); g.drawImage($('mfarbe'), 0, 0); g.drawImage($('mlinie'), 0, 0);
+  const k = document.createElement('canvas'); k.width = k.height = 260; k.getContext('2d').drawImage(c, 0, 0, 260, 260); werke[M.key] = k.toDataURL('image/jpeg', .8); keep('capy-mal', JSON.stringify(werke)); delete offen[M.key];
+  $('mrahmen').innerHTML = stufe === 3 ? svg(M.V, true).replace('class="bi"', 'class="klein"') : ''; $('mrahmen').append(c);
+  $('msterne').innerHTML = st ? [1, 2, 3].map(i => `<svg class="${i > st ? 'off' : ''}" viewBox="0 0 24 24"><path d="M12 2l3.100 6.500 7.100.9-5.200 4.900 1.300 7L12 17.900 5.700 21.300l1.300-7L1.800 9.400l7.100-.9Z"/></svg>`).join('') : ''; $('msterne').setAttribute('aria-label', st + ' von 3 Sternen');
+  $('mteam').innerHTML = [0, 1, 2].map(f => capy({fur: f, top: 'o', cls: 'dance'})).join('');
+  fanfare(); $('mwin').classList.add('on'); say(TX.mbfein, ['mbfein']);
+}
+
+/* ---------- Knöpfe ---------- */
+$('bunt').innerHTML = `<svg viewBox="0 0 150 60" aria-hidden="true"><g stroke="${TINTE}" stroke-width="3" stroke-linejoin="round">${[['#e0402f', 0], ['#ffd23c', 34], ['#3f9a3f', 68], ['#2f6fc4', 102]].map(([c, x], i) => `<g transform="translate(${x + 8} ${i % 2 ? 10 : 2})"><path d="M3 22L15 2L27 22V60H3Z" fill="#f3d3a0"/><path d="M3 24Q9 18 15 24Q21 18 27 24V62H3Z" fill="${c}"/><path d="M10 11L15 2L20 11Z" fill="${c}"/></g>`).join('')}</g></svg><b>Malen</b>`;
+$('bunt').onclick = () => { pling(); bilder(); say(TX.mbwahl, ['mbwahl']); };
+$('mlv').onclick = e => { const b = e.target.closest('.l'); if (!b) return; stufe = +b.dataset.m; keep('capy-mal-level', stufe); squeak(); bilder(); say(TX['mbl' + stufe], ['mbl' + stufe]); };
+$('blaetter').onclick = e => { const b = e.target.closest('.t'); if (b) { squeak(); malen(+b.dataset.i); } };
+$('stifte').onclick = e => { const b = e.target.closest('button'); if (!b) return; farbe = b.dataset.c; rad = false; tone(440, 0, .07, 'sine'); knoepfe(); say(TX['mb' + farbe], ['mb' + farbe]); };
+$('mdick').onclick = () => { dick = !dick; rad = false; tone(dick ? 330 : 660, 0, .09, 'sine'); knoepfe(); };
+$('mrub').onclick = () => { rad = !rad; squeak(); knoepfe(); say(rad ? TXT.gummi : TXT.malen, [rad ? 'gummi' : 'malen']); };
+/* ein automatisch gefülltes Feld gehört zum Strich davor */
+$('mback').onclick = () => { if (M.on) return; while (M.ops.pop()?.voll); tone(294, 0, .1, 'sine'); nachmalen(); M.voll = {}; M.zahl.forEach((z, k) => { if (satt(k)) M.voll[k] = 1; }); M.tipp = 0; knoepfe(); };
+$('mweg').onclick = () => { if (M.on) return; M.ops.push({leer: 1}); nachmalen(); M.voll = {}; M.tipp = 0; rad = false; tone(392, 0, .1); tone(262, .1, .16); knoepfe(); };
+$('mfin').onclick = fertig;
+$('magain').onclick = () => malen(nr, true);
+$('mnext').onclick = () => { pling(); if (nr + 1 < BILD.length) malen(nr + 1); else bilder(); };
+return {bilder, malen, vergleich, svg, punkte, BILD, get M() { return M; }, set stufe(n) { stufe = n; }, get stufe() { return stufe; }};
 };
 </script>
 <script>
@@ -2509,6 +2872,8 @@ if (!raeumen) $('auf').remove();
 /* ---------- Angeln mit Opa: steht in angeln.js ---------- */
 const angel = window.Angeln?.({$, TXT, PACK, done, put, inner, capy, say, show, later, home, keep, tone, pling, fanfare, squeak, koch, platsch, LOCK});
 if (!angel) $('opa').remove();
+/* ---------- Malen: steht in malen.js ---------- */
+const bunt = window.Malen?.({$, TXT, PACK, inner, capy, say, show, later, keep, tone, pling, fanfare, squeak});
 
 /* ---------- Stimme einrichten ---------- */
 const db = new Promise((ok, no) => { try { const q = indexedDB.open('capy-stimme', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => ok(q.result); q.onerror = no; } catch (e) { no(e); } });
@@ -2517,7 +2882,7 @@ const store = async f => { const d = await db; return new Promise((ok, no) => { 
 db.then(d => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const u = q.result; if (!u) return own_(); if (ALLKEYS.includes(String(u.key))) clips[u.key] = new Int16Array(u.value); u.continue(); }; }).catch(() => {});
 const ALLKEYS = Object.values(PACK).flatMap(p => p[1]);
 /* Nummern wie im Vorlesetext: erst alle Spiele außer Kochen, dann Kochen; Neues immer hinten anhängen */
-const NR = {}; ['abc', 'txt', 'num', 'kampf', 'auf', 'ding', 'koch', 'zutat', 'angel'].flatMap(p => PACK[p]?.[1] || []).forEach((k, i) => NR[k] = i + 1);
+const NR = {}; ['abc', 'txt', 'num', 'kampf', 'auf', 'ding', 'koch', 'zutat', 'angel', 'mal'].flatMap(p => PACK[p]?.[1] || []).forEach((k, i) => NR[k] = i + 1);
 let festweg = 'lädt noch';
 (async () => { /* mitgelieferte Stimme laden: Satz -> mp3 als base64 */
   try {
@@ -2689,7 +3054,7 @@ $('wipe').onclick = wipe;
 $('fin').onclick = () => { if (!busy) proof(); };
 $('again').onclick = () => draw(at);
 $('next').onclick = () => at + 1 < KEYS[set].length ? draw(at + 1) : bye();
-$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'war') { hush(); camp(); } else if (v === 'tidy') { hush(); raeumen.rooms(); } else if (v === 'angel') { hush(); angel.teich(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
+$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'war') { hush(); camp(); } else if (v === 'tidy') { hush(); raeumen.rooms(); } else if (v === 'angel') { hush(); angel.teich(); } else if (v === 'malen') { hush(); bunt.bilder(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
 $('moon').onclick = bye;
 $('wake').onclick = () => { pling(); home(); };
 $('snd').classList.toggle('off', mute);
@@ -2702,7 +3067,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 /* Neue Version geladen: an derselben Stelle weitermachen */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({v: document.body.dataset.v, set, at, chap}));
-hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'rooms' || d.v === 'tidy') raeumen?.rooms(); else if (d.v === 'teich' || d.v === 'angel') angel?.teich(); else if (d.v === 'home') show('home'); });
+hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'rooms' || d.v === 'tidy') raeumen?.rooms(); else if (d.v === 'teich' || d.v === 'angel') angel?.teich(); else if (d.v === 'bilder' || d.v === 'malen') bunt?.bilder(); else if (d.v === 'home') show('home'); });
 }
 </script>
 <button id="holen"><img src="icon.png" alt="">Als App holen</button>
@@ -2725,7 +3090,7 @@ hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; 
   $('holen').onclick = async () => { if (frage) { const f = frage; frage = null; f.prompt(); } else $('wie').classList.add('on'); };
   $('wiezu').onclick = () => $('wie').classList.remove('on');
   /* Nur Listen dürfen rollen, sonst bewegt sich nichts */
-  const LISTE = '#grid,#cook,#camp,#rooms,#voice,#wie';
+  const LISTE = '#grid,#cook,#camp,#rooms,#teich,#bilder,#voice,#wie';
   addEventListener('touchmove', e => { if (!e.cancelable) return; const l = e.target.closest?.(LISTE); if (e.touches.length > 1 || !l || l.scrollHeight <= l.clientHeight + 1 && l.id !== 'voice') e.preventDefault(); }, {passive: false});
   for (const g of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) addEventListener(g, e => e.preventDefault(), {passive: false});
   addEventListener('contextmenu', e => { if (document.body.dataset.v !== 'voice') e.preventDefault(); });
