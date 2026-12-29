@@ -1,4 +1,4 @@
-const C = 'capybara-35d26ebc';
+const C = 'capybara-d905e75e';
 const FILES = ['./', 'icon.png', 'manifest.webmanifest', 'stimme.json'];
 /* Speicher voll: trotzdem weitermachen, die alte Kopie bleibt dann fuer offline liegen */
 self.addEventListener('install', e => e.waitUntil(

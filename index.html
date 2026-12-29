@@ -2516,8 +2516,8 @@ db.catch(() => {});
 const store = async f => { const d = await db; return new Promise((ok, no) => { const t = d.transaction('clips', 'readwrite'); f(t.objectStore('clips')); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
 db.then(d => { const q = d.transaction('clips').objectStore('clips').openCursor(); q.onsuccess = () => { const u = q.result; if (!u) return own_(); if (ALLKEYS.includes(String(u.key))) clips[u.key] = new Int16Array(u.value); u.continue(); }; }).catch(() => {});
 const ALLKEYS = Object.values(PACK).flatMap(p => p[1]);
-/* Nummern wie im Vorlesetext: erst alle Spiele außer Kochen, dann Kochen */
-const NR = {}; ['abc', 'txt', 'num', 'kampf', 'auf', 'ding', 'koch', 'zutat'].flatMap(p => PACK[p]?.[1] || []).forEach((k, i) => NR[k] = i + 1);
+/* Nummern wie im Vorlesetext: erst alle Spiele außer Kochen, dann Kochen; Neues immer hinten anhängen */
+const NR = {}; ['abc', 'txt', 'num', 'kampf', 'auf', 'ding', 'koch', 'zutat', 'angel'].flatMap(p => PACK[p]?.[1] || []).forEach((k, i) => NR[k] = i + 1);
 let festweg = 'lädt noch';
 (async () => { /* mitgelieferte Stimme laden: Satz -> mp3 als base64 */
   try {
