@@ -243,6 +243,7 @@ body[data-v=start].browser #holen{display:flex}
       <button class="sign" id="koch" aria-label="Kochen"></button>
       <button class="sign" id="krieg" aria-label="Kapi-Kampf"></button>
       <button class="sign" id="auf" aria-label="Aufräumen"></button>
+      <button class="sign" id="opa" aria-label="Angeln mit Opa"></button>
     </div>
   </section>
   <section class="v" id="grid">
@@ -625,6 +626,329 @@ $('anext').onclick = () => { pling(); if (raum + 1 < RAUM.length) tidy(raum + 1)
 return {rooms, tidy, jetzt, RAUM, get A() { return A; }};
 };
 </script>
+<script>/* „Angeln mit Opa“ für „Capybara Buchstaben“. index.html ruft Angeln(...) mit seinen Helfern auf. */
+window.Angeln = ({$, TXT, PACK, done, put, inner, capy, say, show, later, home, keep, tone, pling, fanfare, squeak, koch, platsch, LOCK}) => {
+/* Ein Fang läuft immer gleich: Köder, Auswerfen, Warten, Kurbeln, Kescher, Ablegen.
+   Neuer Ausflug: Eintrag in TOUR (wahl = Köder zur Auswahl, zupf = wie oft er erst zupft, offen = Sekunden Zeit zum
+   Anschlagen, kraft = Fluchten im Drill, amp = wie weit er schwimmt). Neuer Fisch: Eintrag in FISCH, neuer Köder: KOEDER.
+   Neue Angelmethode: eigene Schritte in STEP und ihre Reihenfolge über weiter(...). */
+const ANG = {
+  fwahl: 'Angeln mit Opa! Such dir einen Ausflug aus.',
+  fl0: 'Heute lernst du angeln! Ich zeige dir, wie es geht.', fl1: 'Jeder Fisch mag etwas anderes. Schau, woran er denkt!',
+  fl2: 'Heute sind wir ganz leise. Beim Angeln braucht man Geduld.', fl3: 'Kleine Fische müssen noch wachsen. Die setzen wir zurück in den See.',
+  fl4: 'Oh nein, im See liegt Müll! Den holen wir heraus.', fl5: 'Heute wartet der große Hecht. Der ist stark!',
+  fkoeder: 'Mach den Köder an den Haken!', fnein: 'Das mag er nicht. Schau, woran der Fisch denkt!',
+  fwurf: 'Wirf die Angel aus! Zieh den Finger dahin, wo der Fisch ist.', fweit: 'Da ist kein Fisch. Wirf noch einmal, näher zum Fisch!',
+  fwart: 'Psst! Schau auf die Pose. Erst wenn sie untertaucht, schlägst du an.', ffrueh: 'Noch nicht! Er zupft nur. Warte, bis die Pose untertaucht.', fspaet: 'Zu spät! Er hat den Köder gefressen. Mach einen neuen an den Haken.',
+  fweg: 'Huch, er hat sich erschreckt. Wir warten noch einmal.', fbiss: 'Biss! Schlag an!',
+  fkurbel: 'Er hängt! Jetzt drillen wir ihn. Dreh die Kurbel!', fhaengt: 'Da hängt etwas Schweres dran. Dreh die Kurbel!', fzieht: 'Er zieht! Nicht kurbeln, sonst reißt die Schnur. Lass ihn schwimmen.', flos: 'Jetzt wieder kurbeln!',
+  fkescher: 'Schieb den Kescher unter den Fang!', feimer: 'Super gemacht! Ab in den Eimer mit ihm.',
+  fmess: 'Reicht er bis zum grünen Feld? Dann in den Eimer. Sonst zurück in den See.', fklein: 'Schau, er ist noch zu klein. Er darf zurück in den See.',
+  fgross: 'Schau, er ist groß genug. Er kommt in den Eimer.', fmuell: 'Das ist ja Müll! Ab in die Tonne.', ffisch: 'Das ist ein Fisch. Der kommt in den Eimer.', ftonne: 'Das ist Müll. Der kommt in die Tonne.',
+  ffrei: 'Tschüss, kleiner Fisch! Wachs schön.', fgut: 'Petri Heil! Opa ist stolz auf dich.'
+};
+PACK.angel = ['Angeln', Object.keys(ANG)]; Object.assign(TXT, ANG);
+
+/* ---------- Seite ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style data-angeln>
+body[data-v=teich] #teich,body[data-v=angel] #angel{display:flex}
+#teich{flex-direction:column;align-items:center;overflow-y:auto;padding:88px 14px 40px;-webkit-overflow-scrolling:touch}
+#touren{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:30px 14px;width:min(100%,760px)}#touren .dt>svg:first-child{border-radius:18px}
+@media (min-width:700px){#touren{grid-template-columns:repeat(3,1fr)}}
+#angel{flex-direction:column;align-items:center;padding:76px 12px 16px}
+#ab{flex:1;min-height:0;width:min(100%,1120px);border-radius:36px;box-shadow:0 9px 0 #d9b98a;touch-action:none;display:block;background:#bfe6ee;cursor:pointer}
+#ab .nudge{transform-box:fill-box;transform-origin:center}
+#ab .fz{transition:transform .3s ease-out}
+#ab .welle{animation:welle 3.6s ease-in-out infinite alternate}@keyframes welle{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+#ab .ring{animation:ringe 1.1s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes ringe{from{transform:scale(.2);opacity:.95}to{transform:scale(1.7);opacity:0}}
+#fwin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:76px 14px 20px;background:rgba(255,240,207,.92);text-align:center;z-index:3}
+#fwin.on{display:flex}#fwin p{margin:0;font-size:clamp(36px,9vw,60px);line-height:1.05}#fwin small{font-size:clamp(18px,4.500vw,24px);max-width:20em}
+#fteam{display:flex;justify-content:center;align-items:flex-end;gap:6px;width:min(90%,420px)}#fteam .c{width:44%}#fteam .c+.c{width:32%}
+#ffang{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(94%,520px)}#ffang svg{width:clamp(74px,20vw,120px);border-radius:18px;background:#d8f0f2}
+.signs #auf,.signs #opa{flex:1 1 40%;max-width:290px;flex-direction:column;gap:2px;font-size:clamp(22px,5.600vw,38px)}.signs #auf svg{width:70%;max-height:54px}
+#opa{display:flex;align-items:center;justify-content:center;padding:8px 14px 12px;background:#dcefff}#opa b{color:#1d5f94}#opa svg{width:70%;max-height:54px}
+@media (max-height:520px){#angel{padding:8px 78px 14px!important}#ab{border-radius:22px}.signs #auf,.signs #opa{flex:1;font-size:18px;padding:8px 4px}.signs #auf svg,.signs #opa svg{width:100%}#fwin{padding:8px;gap:6px}#fteam{display:none}}
+</style>`);
+$('tidy').insertAdjacentHTML('afterend', `<section class="v" id="teich"><div id="touren"></div></section>
+<section class="v" id="angel"><svg id="ab" viewBox="0 0 360 340" role="img" aria-label="See zum Angeln"></svg>
+<div id="fwin"><p>Petri Heil!</p><div id="ffang"></div><div id="fteam"></div><small>Ans Wasser gehst du nur mit einem Erwachsenen.</small>
+<div class="go"><button class="ic" id="fagain" aria-label="Noch einmal angeln"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button>
+<button class="play" id="fnext" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M13 4.6a1 1 0 0 1 1.6-.8l8 7.4a1 1 0 0 1 0 1.6l-8 7.4a1 1 0 0 1-1.6-.8V15H3a1.5 1.5 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 3 9h10Z"/></svg></button></div></div></section>`);
+
+/* ---------- Bilder ---------- */
+/* Opa mit Anglerhut, Brille, Schnurrbart und Weste; die Enkelin mit Schleife */
+const OPA = {fur: 1,
+  mid: '<path d="M58 40C76 33 104 33 122 38C130 62 130 96 124 118C104 122 78 122 62 119C52 96 50 62 58 40Z" fill="#7f8f4e"/><path d="M90 36V121" stroke="#5f6d38" stroke-width="4"/><rect x="66" y="78" width="18" height="20" rx="4" fill="#94a55f"/><rect x="98" y="78" width="18" height="20" rx="4" fill="#94a55f"/><path d="M66 84H84M98 84H116" stroke="#5f6d38" stroke-width="3"/>',
+  on: '<path d="M108 18Q146 2 186 20Q190 27 182 27Q146 14 112 27Q104 26 108 18Z" fill="#a68a4f"/><path d="M120 16Q120-14 148-15Q174-14 174 16Q146 6 120 16Z" fill="#c2a566"/><path d="M120 12Q146 0 174 12V17Q146 6 120 17Z" fill="#b5432f"/><path d="M126 4l-5-13M126 4l3-14" stroke="#e8eef0" stroke-width="3" stroke-linecap="round"/><g fill="#fff" fill-opacity=".35" stroke="#3a2010" stroke-width="3"><circle cx="156" cy="37" r="11"/><path d="M145 35L126 31" fill="none"/></g><path d="M194 50Q184 46 178 52Q168 50 162 60Q172 68 181 61Q190 64 196 55Z" fill="#f1ece0" stroke="#cfc6b2" stroke-width="2"/><path d="M148 21Q155 16 163 22" fill="none" stroke="#f1ece0" stroke-width="5" stroke-linecap="round"/>'};
+const KIND = {fur: 2, on: '<path d="M128 8Q110-10 104 4Q102 18 128 12ZM130 8Q142-14 152-3Q156 12 130 12Z" fill="#ff6f91" stroke="#d64a70" stroke-width="2.500" stroke-linejoin="round"/><circle cx="129" cy="9" r="6" fill="#ff9db4"/><path d="M160 30l5-5M155 29l1-7" stroke="#3a2010" stroke-width="2.500" stroke-linecap="round"/>'};
+
+const FISCH = { /* a halbe Länge, b Höhe, Farben: Rücken, Bauch, Flossen */
+  rotauge: {n: 'Rotauge', art: 'ein', a: 30, b: 15, c: ['#7fa3b8', '#dbe7ec', '#e2523a'], auge: '#e2432f', mag: 'brot'},
+  barsch: {n: 'Barsch', art: 'ein', a: 30, b: 16, c: ['#7d9a45', '#e9e6b0', '#f0803a'], mag: 'wurm', mehr: (a, b) => [-.5, -.18, .14, .42].map(t => `<path d="M${a * t} ${-b * .78}Q${a * t + 4} 0 ${a * t - 1} ${b * .42}" stroke="#46602a" stroke-width="4.500" stroke-linecap="round" fill="none"/>`).join('')},
+  karpfen: {n: 'Karpfen', art: 'ein', a: 36, b: 21, c: ['#b98a3a', '#f0d58c', '#a35f2a'], mag: 'mais', mehr: (a, b) => `<path d="M-18-8q5 5 0 10M-7-12q5 5 0 10M4-10q5 5 0 10M-12 3q5 4 0 9M0 2q5 4 0 9" stroke="#8c6322" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M${a - 3} 5q5 3 3 9M${a - 8} 7q3 4 0 9" stroke="#8c6322" stroke-width="2.500" fill="none" stroke-linecap="round"/>`},
+  brasse: {n: 'Brasse', art: 'eine', a: 32, b: 23, c: ['#8f8a5e', '#d9d3a6', '#5d5a45'], mag: 'mais'},
+  forelle: {n: 'Forelle', art: 'eine', a: 33, b: 14, c: ['#8a9a6a', '#f1e6cf', '#c98a5a'], mag: 'wurm', mehr: (a, b) => `<path d="M${-a * .8} 0Q0 ${-b * .2} ${a * .6} 0" stroke="#f08a94" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/>${[[-20, -5], [-10, -8], [0, -6], [9, -8], [-14, 4], [-3, 5], [14, -3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.800" fill="#4a3a2a"/>`).join('')}`},
+  hecht: {n: 'Hecht', art: 'ein', a: 52, b: 15, c: ['#5f7d3a', '#dfe3a8', '#b5682f'], mag: 'blinker', mehr: (a, b) => `${[[-34, -4], [-24, 1], [-14, -5], [-5, 1], [5, -5], [14, 1], [23, -4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3.500" ry="2" fill="#dbe39a"/>`).join('')}<path d="M${a} 1Q${a - 10} 5 ${a - 18} 3M${a - 4} 1l-1 4M${a - 9} 2l-1 4" stroke="#33451e" stroke-width="2" fill="none"/>`}
+};
+const fisch = k => {
+  const {a, b, c: [r, h, f], auge = '#ffd23c', mehr} = FISCH[k];
+  return `<path d="M${-a * .86} 0L${-a - 15} ${-b * .95}Q${-a - 7} 0 ${-a - 15} ${b * .95}Z" fill="${f}"/><path d="M${-a * .35} ${-b * .7}Q${-a * .1} ${-b * 1.550} ${a * .28} ${-b * .72}Z" fill="${f}"/><path d="M${-a * .1} ${b * .6}L${-a * .28} ${b * 1.250}L${a * .16} ${b * .66}Z" fill="${f}"/>
+    <path d="M${-a} 0Q${-a * .4} ${-b * 1.150} ${a * .4} ${-b * .75}Q${a * .92} ${-b * .4} ${a} 1Q${a * .85} ${b * .55} ${a * .35} ${b * .8}Q${-a * .4} ${b * 1.050} ${-a} 0Z" fill="${r}"/><path d="M${-a * .95} 2Q0 ${b * .15} ${a} 2Q${a * .85} ${b * .55} ${a * .35} ${b * .8}Q${-a * .4} ${b * 1.050} ${-a * .95} 2Z" fill="${h}"/>
+    ${mehr ? mehr(a, b) : ''}<path d="M${a * .42} ${-b * .5}Q${a * .28} 0 ${a * .42} ${b * .5}" stroke="#00000040" stroke-width="2.500" fill="none" stroke-linecap="round"/><path d="M${a * .24} 2q-8 1-10 7q8 0 11-4Z" fill="${f}"/><circle cx="${a * .7}" cy="${-b * .18}" r="4.500" fill="${auge}"/><circle cx="${a * .7 + .5}" cy="${-b * .18}" r="2.400" fill="#1c1408"/><circle cx="${a * .7 + 1.200}" cy="${-b * .18 - 1}" r=".9" fill="#fff"/>`;
+};
+const MUELL = {
+  stiefel: {n: 'Stiefel', art: 'ein', svg: '<path d="M-16-30H8V6Q26 6 30 18V26H-16Z" fill="#4f7d4a"/><path d="M-16 20H30V28H-16Z" fill="#33552f"/><path d="M-18-32H10V-23H-18Z" fill="#6fa367"/><path d="M-9-16V10" stroke="#6fa367" stroke-width="4" stroke-linecap="round"/><path d="M12 14q6-2 9 3" stroke="#a8c98a" stroke-width="3" fill="none"/>'},
+  dose: {n: 'Dose', art: 'eine', svg: '<path d="M-17-24H17V24Q0 32-17 24Z" fill="#c7d0d4"/><path d="M-17-12H17V12Q0 19-17 12Z" fill="#e2523a"/><ellipse cy="-24" rx="17" ry="6" fill="#8b98a0"/><path d="M6-28Q18-44 28-34Q24-24 12-22" fill="#aebcc2" stroke="#8b98a0" stroke-width="2"/><path d="M-9-6V8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>'},
+  flasche: {n: 'Flasche', art: 'eine', svg: '<path d="M-7-36H7V-24Q16-16 16-4V26Q16 32 10 32H-10Q-16 32-16 26V-4Q-16-16-7-24Z" fill="#8fd3dc" opacity=".9"/><path d="M-16 0H16V16H-16Z" fill="#2f7fb5"/><rect x="-8" y="-42" width="16" height="9" rx="2" fill="#2f7fb5"/><path d="M-9-10V-4M-9 20V25" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'}
+};
+const ding = k => FISCH[k] ? fisch(k) : MUELL[k].svg, lang = k => FISCH[k] ? FISCH[k].a * 2 + 15 : 66;
+const KOEDER = {
+  wurm: ['Wurm', '<path d="M-20 8Q-14-14-4 0T10 2T21-10" fill="none" stroke="#c4576a" stroke-width="10" stroke-linecap="round"/><path d="M-20 8Q-14-14-4 0T10 2T21-10" fill="none" stroke="#e8879a" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="-11" r="1.800" fill="#3a2010"/>'],
+  mais: ['Mais', '<g fill="#ffd23c" stroke="#d99a12" stroke-width="2.500"><path d="M-18 2Q-20-12-9-13Q0-12-1 0Q-9 8-18 2Z"/><path d="M2-2Q2-15 12-14Q22-11 18 0Q10 7 2-2Z"/><path d="M-8 12Q-9 0 2 0Q12 1 10 12Q1 19-8 12Z"/></g>'],
+  brot: ['Brot', '<path d="M-18 2Q-22-12-8-14Q4-20 13-11Q23-5 17 6Q14 16 0 14Q-15 16-18 2Z" fill="#f3d9a4" stroke="#c98f48" stroke-width="3"/><path d="M-8-4h.1M3-8h.1M8 2h.1M-3 6h.1" stroke="#c98f48" stroke-width="4" stroke-linecap="round"/>'],
+  blinker: ['Blinker', '<path d="M-24 0Q-6-15 18 0Q-6 15-24 0Z" fill="#dfe7ea" stroke="#8b98a0" stroke-width="2.500"/><path d="M-20 0Q-6-9 12-2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="0" r="3.500" fill="#e2432f"/><path d="M18 0H24V7Q24 14 17 12" fill="none" stroke="#5f6c74" stroke-width="3" stroke-linecap="round"/>']
+};
+const EIMER = '<path d="M-34-26C-34-66 34-66 34-26" fill="none" stroke="#8b98a0" stroke-width="5"/><ellipse cy="-26" rx="38" ry="10" fill="#2f7fb5"/><ellipse cy="-23" rx="33" ry="7" fill="#7fd0e0"/><path d="M-38-26Q0-8 38-26L30 30Q0 40-30 30Z" fill="#3f98d0"/><path d="M16-18Q30-20 38-26L30 30Q22 34 12 35Z" fill="#2f7fb5"/>';
+const TONNE = '<path d="M-28-24H28L23 34Q0 40-23 34Z" fill="#5a656b"/><path d="M12-24H28L23 34Q16 37 8 37Z" fill="#434c51"/><rect x="-34" y="-34" width="68" height="11" rx="5" fill="#77868e"/><path d="M-9-34Q-9-42 0-42T9-34" fill="none" stroke="#77868e" stroke-width="5"/><path d="M-12-12V24M2-12V26" stroke="#77868e" stroke-width="4" stroke-linecap="round"/>';
+const SEE = '<ellipse cy="6" rx="46" ry="26" fill="#3fa9b8"/><ellipse cy="2" rx="46" ry="25" fill="#58c7c2"/><path d="M-28-4q7-6 14 0t14 0M-6 10q7-6 14 0t14 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
+
+/* ---------- Ausflüge ---------- */
+const TOUR = [
+  {n: 'Der erste Fisch', pic: 'rotauge', wahl: ['wurm', 'brot'], c: [{f: 'rotauge', x: 250}, {f: 'barsch', x: 290}], zupf: 1, offen: 7, kraft: 1},
+  {n: 'Wer mag was?', pic: 'karpfen', wahl: ['wurm', 'mais', 'brot'], c: [{f: 'karpfen', x: 280}, {f: 'rotauge', x: 220}, {f: 'barsch', x: 300}], zupf: 1, offen: 5, kraft: 1, amp: 8},
+  {n: 'Psst, leise!', pic: 'forelle', wahl: ['wurm', 'mais'], c: [{f: 'forelle', x: 260}, {f: 'brasse', x: 300}], zupf: 3, streng: 1, offen: 3.500, kraft: 2, amp: 12},
+  {n: 'Groß oder klein?', pic: 'barsch', mess: 1, wahl: ['wurm', 'mais', 'brot'], c: [{f: 'barsch', x: 270, klein: 1}, {f: 'karpfen', x: 230}, {f: 'rotauge', x: 300, klein: 1}, {f: 'brasse', x: 250}], zupf: 2, offen: 4, kraft: 2, amp: 10},
+  {n: 'Sauberer See', pic: 'stiefel', tonne: 1, c: [{f: 'stiefel', x: 240}, {f: 'forelle', x: 290}, {f: 'dose', x: 210}, {f: 'flasche', x: 310}], zupf: 1, offen: 5, kraft: 2, amp: 10},
+  {n: 'Der große Hecht', pic: 'hecht', wahl: ['wurm', 'blinker', 'brot'], c: [{f: 'barsch', x: 230}, {f: 'hecht', x: 262, stark: 1}], zupf: 2, offen: 3, kraft: 2, amp: 14}
+];
+const offen = i => !i || done['f:' + i] || done['f:' + (i + 1)];
+$('opa').innerHTML = `<svg viewBox="0 0 150 62" aria-hidden="true"><g transform="translate(0 6) scale(.4)">${inner(OPA)}</g><g transform="translate(74 22) scale(.28)">${inner(KIND)}</g><path d="M124 38L146 6" stroke="#8a5a26" stroke-width="3.500" stroke-linecap="round"/><path d="M146 6V44" stroke="#5f6c74" stroke-width="1.500"/><circle cx="146" cy="47" r="4" fill="#e2432f"/></svg><b>Angeln</b>`;
+
+function teich() {
+  F = null; show('teich'); $('fwin').classList.remove('on');
+  $('touren').innerHTML = TOUR.map((t, i) => `<button class="t dt ${done['f:' + (i + 1)] ? 'ok' : ''} ${offen(i) ? '' : 'shut'}" data-i="${i}" aria-label="${t.n}${offen(i) ? '' : ', noch zu'}"><svg viewBox="0 0 150 92" aria-hidden="true"><rect width="150" height="92" fill="#cdeaf2"/><path d="M0 26Q19 18 38 26T75 26T112 26T150 26V92H0Z" fill="#58c7c2"/><path d="M0 62Q40 52 80 62T150 60V92H0Z" fill="#3fa9b8"/><g transform="translate(${FISCH[t.pic] ? 82 : 75} 56) scale(${(96 / lang(t.pic) * (FISCH[t.pic] ? 1 : .55)).toFixed(2)})">${ding(t.pic)}</g></svg><em>${i + 1}. ${t.n}</em>${done['f:' + (i + 1)] ? capy({...KIND}) : ''}${offen(i) ? '' : LOCK}</button>`).join('');
+  $('teich').scrollTop = 0; say(TXT.fwahl, ['fwahl']);
+}
+$('touren').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+  if (!offen(i)) { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); tone(196, 0, .14); return say(TXT.wzu, ['wzu']); }
+  squeak(); angeln(i);
+};
+
+/* ---------- Ablauf ---------- */
+let F = null, alt = 0;
+const WY = 178, HAND = [122, 136], rnd = (a, b) => a + Math.random() * (b - a);
+const spitze = () => { const w = F.rute * Math.PI / 180; return [HAND[0] + 62 * Math.cos(w), HAND[1] + 62 * Math.sin(w)]; };
+const sag = (k, davor = '') => { F.txt = ANG[k]; F.key = k; say(davor + ANG[k], [k]); F.idle = performance.now(); };
+function kopf(t) {
+  const n = F.L.c.length;
+  $('fkopf').innerHTML = `<rect x="22" y="6" width="316" height="46" rx="18" fill="#fffaf0" stroke="#d9b98a" stroke-width="3"/><text x="180" y="27" text-anchor="middle" font-size="17" fill="#4a2a14">${t}</text>${F.L.c.map((c, i) => `<circle cx="${180 + (i - (n - 1) / 2) * 18}" cy="41" r="${i === F.n ? 5.500 : 4}" fill="${i < F.n ? '#3f9a3f' : i === F.n ? '#ff8a1f' : '#e4cfa8'}"/>`).join('')}`;
+}
+function angeln(i) {
+  show('angel'); $('fwin').classList.remove('on'); koch('see');
+  F = {i, L: TOUR[i], n: -1, fang: [], t: 0, rute: -48, idle: 0, busy: false};
+  const halm = (x, y, s) => `<path d="M${x} ${y}q-7-22 2-44M${x + 5} ${y}q8-18 1-36M${x - 5} ${y}q-12-14-8-28" transform-origin="${x} ${y}" transform="scale(1 ${s})" stroke="#2f8f6a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  $('ab').innerHTML = `<defs><linearGradient id="fgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0cf"/><stop offset="1" stop-color="#2b8ea6"/></linearGradient></defs>
+    <rect x="-600" y="-500" width="1600" height="700" fill="#cfeaf4"/><circle cx="292" cy="84" r="25" fill="#ffe39a"/><path d="M-600 140Q-300 70-60 130T260 120T620 128T1000 118V200H-600Z" fill="#c9de86"/><path d="M-600 160Q-200 120 60 152T420 146T1000 150V200H-600Z" fill="#9fce66"/>
+    ${[[214, 152, .5], [240, 150, .62], [336, 150, .55], [-120, 150, .8], [-190, 150, .7], [430, 150, .8], [500, 148, .65]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0L-4-40H4L6 0Z" fill="#8a5a26"/><path d="M0-112L34-62H20L42-28H-42L-20-62H-34Z" fill="#4c8a3c"/><path d="M0-112L34-62H20L42-28H6Q18-66 0-112Z" fill="#3a7130"/></g>`).join('')}
+    <rect x="-600" y="${WY}" width="1600" height="800" fill="url(#fgr)"/><path d="M-600 322Q-300 306-60 320T200 316T460 322T1000 314V1000H-600Z" fill="#d9c08a"/><path d="M-600 334Q-200 322 80 334T1000 330V1000H-600Z" fill="#c4a76c"/>
+    ${halm(196, 324, 1)}${halm(338, 322, 1.200)}${halm(150, 326, .7)}${halm(-60, 326, 1.300)}${halm(430, 324, 1.400)}<ellipse cx="232" cy="323" rx="15" ry="8" fill="#9aa6a4"/><ellipse cx="318" cy="325" rx="11" ry="6" fill="#b2bcb8"/>
+    <g id="funter"></g><g class="welle"><path d="M-620 ${WY}${'q10-6 20 0t20 0'.repeat(41)}V${WY + 7}H-620Z" fill="#a9e6e2"/></g>
+    <path d="M-34 172V360M34 172V360M104 172V360" stroke="#7a4c22" stroke-width="13"/><path d="M-34 178V360M34 178V360M104 178V360" stroke="#2b8ea6" stroke-opacity=".45" stroke-width="13"/><rect x="-600" y="160" width="732" height="14" rx="4" fill="#b9793a"/><rect x="-600" y="169" width="732" height="6" rx="3" fill="#8a5426"/><path d="M-60 161V170M-16 161V170M28 161V170M72 161V170" stroke="#8a5426" stroke-width="3"/>
+    <g id="fopa" transform="translate(-10 97) scale(.46)">${inner(OPA)}</g><g transform="translate(62 113) scale(.34)">${inner(KIND)}</g><g transform="translate(-48 146) scale(.42)">${EIMER}</g>
+    <g id="frute"></g><g id="fringe" style="pointer-events:none"></g><g id="fui"></g><g id="fkopf" style="pointer-events:none"></g><circle id="fg" r="13" fill="#1f858c" stroke="#fff" stroke-width="4" opacity="0" style="pointer-events:none"/>`;
+  F.intro = true; naechster();
+}
+function naechster() {
+  F.n++; F.sx = null; F.tauch = 0; F.zupf = 0; F.am = false; F.q = 0; F.flug = null;
+  const c = F.c = F.L.c[F.n], f = FISCH[c.f]; F.s = f ? (c.klein ? .55 : .95) : .62;
+  F.weg = false; F.sagt = ''; F.fx = F.hx = c.x; F.fy = f ? 246 + (F.n % 2) * 22 : 300; F.dir = -1;
+  $('funter').innerHTML = `<g id="ffi"><g id="ffj">${ding(c.f)}</g></g>`;
+  F.mag = f ? f.mag : 'wurm'; schritt('koeder');
+}
+const STEP = {
+  /* Köder an den Haken */
+  koeder() {
+    F.sx = null; F.zupf = F.tauch = 0; F.soll = -48;
+    const wahl = F.L.wahl && FISCH[F.c.f] ? [...F.L.wahl].sort(() => Math.random() - .5) : [F.mag], f = FISCH[F.c.f], H = [228, 158];
+    kopf('Mach den Köder an den Haken!');
+    $('fui').innerHTML = `<rect x="30" y="60" width="300" height="262" rx="28" fill="#fffaf0" stroke="#d9b98a" stroke-width="3"/>
+      <g><path d="M52 90Q52 74 70 74H140Q158 74 158 90V118Q158 134 140 134H112L104 146L98 134H70Q52 134 52 118Z" fill="#e2f3f4"/>${f ? `<g transform="translate(105 104) scale(1.150)">${KOEDER[F.mag][1]}</g>` : '<text x="105" y="122" font-size="46" text-anchor="middle" fill="#1f858c">?</text>'}<g transform="translate(${f ? 112 : 105} 182) scale(${f ? (92 / lang(F.c.f)).toFixed(2) : .8})">${f ? fisch(F.c.f) : ''}</g></g>
+      <path d="M${H[0]} 60V122" stroke="#5f6c74" stroke-width="3"/><circle cx="${H[0]}" cy="126" r="6" fill="none" stroke="#5f6c74" stroke-width="5"/><path d="M${H[0]} 132V178Q${H[0]} 200 ${H[0] - 20} 200Q${H[0] - 38} 198 ${H[0] - 38} 180L${H[0] - 26} 188" fill="none" stroke="#5f6c74" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="nudge" cx="${H[0] - 18}" cy="196" r="25" fill="none" stroke="#ff8a1f" stroke-width="4" stroke-dasharray="7 8"/><rect x="48" y="232" width="264" height="74" rx="22" fill="#e9c48c"/>`;
+    const Z = [H[0] - 18, 196], its = wahl.map((k, i) => ({k, x: 180 + (i - (wahl.length - 1) / 2) * 84, y: 269, s: 1.250, svg: KOEDER[k][1]}));
+    return ziehen(its, (it, p) => (!p || Math.hypot(p[0] - Z[0], p[1] - Z[1]) < 62) ? (it.k === F.mag ? [...Z, 1] : 'nein') : null,
+      () => { tone(520, 0, .1, 'sine'); tone(780, .08, .14, 'sine'); weiter('wurf', 750); }, () => sag('fnein'), it => it.k === F.mag);
+  },
+  /* Auswerfen: Finger dahin ziehen, wo der Fisch schwimmt */
+  wurf() {
+    $('fui').innerHTML = ''; kopf('Wirf die Angel aus!'); F.sx = null; let da = null;
+    const ziel = p => Math.max(150, Math.min(346, p[0]));
+    const bogen = x => { const [a, b] = spitze(), l = []; for (let i = 1; i < 12; i++) { const t = i / 12; l.push(`<circle cx="${(a + (x - a) * t).toFixed(1)}" cy="${(b + (WY - b) * t * t - 50 * Math.sin(t * Math.PI) * (1 - t * .4)).toFixed(1)}" r="${4.500 - i * .12}" fill="#fff" stroke="#1f858c" stroke-width="1.500"/>`); } $('fui').innerHTML = l.join('') + `<ellipse cx="${x}" cy="${WY + 2}" rx="24" ry="8" fill="none" stroke="#ff8a1f" stroke-width="5"/>`; };
+    return {hint: () => F.flug ? null : [[160, 120], [F.fx, WY - 20]], zeig: () => { if (!da && !F.flug && F.i < 2) $('fui').innerHTML = `<path class="winkt" d="M${F.fx} ${WY - 34}v18m-9-9l9 10l9-10" fill="none" stroke="#ff8a1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; },
+      down(p) { if (F.flug) return; da = ziel(p); F.soll = -118; bogen(da); squeak(); }, move(p) { if (da === null || F.flug) return; da = ziel(p); bogen(da); },
+      up() { if (da === null || F.flug) return; $('fui').innerHTML = ''; F.soll = -30; F.flug = {t: 0, x: da, von: spitze()}; da = null; tone(520, 0, .12, 'sine', .08); tone(820, .08, .18, 'sine', .06); }};
+  },
+  /* Warten: erst zupft es, dann taucht der Schwimmer unter */
+  biss() {
+    kopf('Psst … warten!'); F.am = true; F.phase = 0; F.pt = 1.800; F.zahl = 0; F.tauch = 0;
+    return {hint: () => F.tauch ? [[F.sx, WY], [F.sx, WY]] : null,
+      down() {
+        if (F.tauch) { F.tauch = 2; $('fui').innerHTML = ''; pling(); F.soll = -78; return weiter('kurbel', 450); }
+        if (!F.zupf) return;
+        tone(196, 0, .16); F.zupf = 0; F.phase = 0; F.pt = 2.200; F.zahl = 0;
+        if (F.L.streng) { F.schreck = 1.300; sag('fweg'); } else { sag('ffrueh'); F.pt = 1.400; }
+      }};
+  },
+  /* Kurbeln; der Hecht zieht zwischendurch, dann stillhalten */
+  kurbel() {
+    kopf(FISCH[F.c.f] ? 'Drill! Dreh die Kurbel!' : 'Dreh die Kurbel!'); F.q = 0; F.von = [F.fx, F.fy]; F.zieht = false; F.zt = 1; F.flucht = !FISCH[F.c.f] ? 0 : F.c.stark ? 5 : F.L.kraft; F.spann = 0; let l = null, w = 0, k = 0;
+    $('fui').innerHTML = `<g id="fbal"></g><circle cx="66" cy="258" r="56" fill="#fffaf0" stroke="#d9b98a" stroke-width="3"/><circle cx="66" cy="258" r="50" fill="none" stroke="#ffd23c" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 400" transform="rotate(-90 66 258)" id="fq"/><circle cx="66" cy="258" r="34" fill="#8b98a0"/><circle cx="66" cy="258" r="24" fill="#5f6c74"/><g id="fkur"><path d="M66 258H106" stroke="#c3d0d5" stroke-width="11" stroke-linecap="round"/><circle cx="106" cy="258" r="13" fill="#e2432f"/><circle cx="103" cy="254" r="4" fill="#ff9a80"/></g><circle cx="66" cy="258" r="8" fill="#c3d0d5"/>`;
+    return {hint: () => F.zieht ? null : Array.from({length: 26}, (_, i) => [66 + 40 * Math.cos(i * .5), 258 + 40 * Math.sin(i * .5)]),
+      down(p) { l = p; }, up() { l = null; },
+      move(p) {
+        if (!l || F.busy) return; const d = Math.min(40, Math.hypot(p[0] - l[0], p[1] - l[1])), g = Math.atan2(p[1] - 258, p[0] - 66) - Math.atan2(l[1] - 258, l[0] - 66); l = p;
+        w += Math.atan2(Math.sin(g), Math.cos(g)) * 57.3; $('fkur').setAttribute('transform', `rotate(${w.toFixed(0)} 66 258)`);
+        k += d; if (k > 26) { k = 0; tone(1300, 0, .025, 'square', .035); }
+        if (F.zieht) { F.spann += d / 420; if (F.spann >= 1) { F.spann = 0; F.q = Math.max(0, F.q - .25); tone(180, 0, .25, 'sawtooth', .08); sag('fzieht'); } }
+        else { /* ohne Flucht geht kein Fisch in den Kescher */ const bis = F.flucht > 0 ? Math.max(.35, .8 - .25 * (F.flucht - 1)) : 1; F.q = Math.min(Math.max(bis, F.q), F.q + d / (F.c.stark ? 1500 : 900)); if (bis < 1 && F.q >= bis) F.zt = 0; }
+        if (F.q >= 1) { l = null; F.zieht = false; pling(); weiter('kescher', 500); }
+      }};
+  },
+  /* Kescher unter den Fisch */
+  kescher() {
+    kopf('Schieb den Kescher drunter!'); $('fui').innerHTML = '';
+    const Z = [F.fx, F.fy + 8], svg = '<path d="M34 6L96 40" stroke="#8a5a26" stroke-width="9" stroke-linecap="round"/><ellipse rx="42" ry="15" fill="none" stroke="#c98d4c" stroke-width="7"/><path d="M-40 4Q-34 48 0 50Q34 48 40 4" fill="#fff" fill-opacity=".45" stroke="#e8eef0" stroke-width="3"/><path d="M-32 14L22 46M-10 14L34 34M32 14L-22 46M10 14L-34 34M-26 28H28" stroke="#e8eef0" stroke-width="2"/>';
+    return ziehen([{k: 'netz', x: 268, y: 262, s: 1, svg}], (_, p) => !p || Math.hypot(p[0] - Z[0], p[1] - Z[1]) < 62 ? [...Z, 1] : null, () => { platsch(.5); ringe(F.fx); F.hoch = true; weiter('ablage', 800); }, null, () => true, 62);
+  },
+  /* Anschauen und richtig ablegen */
+  ablage() {
+    const c = F.c, f = FISCH[c.f], o = f || MUELL[c.f], L = F.L, w = f ? (c.klein ? 104 : 196) : 74, s = w / lang(c.f), wo = !f ? 'tonne' : c.klein ? 'see' : 'eimer';
+    const X = L.mess ? 74 + (lang(c.f) - f.a) * s : 180 + (f ? 6 : 0);
+    const orte = L.mess ? [['eimer', 100], ['see', 260]] : L.tonne ? [['eimer', 100], ['tonne', 260]] : [['eimer', 180]];
+    $('funter').innerHTML = ''; F.sx = null; F.soll = -48; kopf(`${o.art[0].toUpperCase() + o.art.slice(1)} ${o.n}!`);
+    $('fui').innerHTML = `<rect x="30" y="60" width="300" height="262" rx="28" fill="#fffaf0" stroke="#d9b98a" stroke-width="3"/><rect x="46" y="74" width="268" height="${L.mess ? 88 : 116}" rx="20" fill="#d8f0f2"/>${L.mess ? `<rect x="66" y="170" width="236" height="27" rx="6" fill="#ffd98a"/><path d="M196 170H296Q302 170 302 176V191Q302 197 296 197H196Z" fill="#7cc34e"/><path d="${Array.from({length: 23}, (_, i) => `M${74 + i * 10} 170v${i % 5 ? 8 : 14}`).join('')}" stroke="#7d4d1f" stroke-width="2.500"/><path d="M196 78V197" stroke="#3f9a3f" stroke-width="4" stroke-dasharray="6 6"/>` : ''}
+      ${orte.map(([k, x]) => `<g transform="translate(${x} 262) scale(1.050)"><g id="fo-${k}">${{eimer: EIMER, see: SEE, tonne: TONNE}[k]}</g></g>`).join('')}`;
+    const falsch = () => { sag(L.mess ? (c.klein ? 'fklein' : 'fgross') : f ? 'ffisch' : 'ftonne'); };
+    const r = ziehen([{k: c.f, x: X, y: L.mess ? 120 : 134, s, svg: ding(c.f), weit: 110}], (_, p) => {
+      if (!p) return orte.length === 1 ? [orte[0][1], 244, s * .3] : null;
+      const t = orte.map(([k, x]) => [k, x, Math.hypot(p[0] - x, p[1] - 255)]).sort((a, b) => a[2] - b[2])[0];
+      return t[2] > 72 ? null : t[0] === wo ? [t[1], 244, s * .3] : 'nein';
+    }, it => {
+      it.el.style.transition = 'transform .35s,opacity .2s .25s'; it.el.style.opacity = 0; F.fang.push([c.f, wo]); platsch(wo === 'tonne' ? 0 : .5); if (wo === 'tonne') { tone(220, .2, .1, 'square', .08); tone(150, .28, .16, 'triangle', .2); } pling();
+      if (wo === 'see') say(ANG.ffrei, ['ffrei']);
+      F.busy = true; later(() => F.n + 1 < L.c.length ? naechster() : fertig(), wo === 'see' ? 2000 : 1100);
+    }, falsch, () => true, 90);
+    F.zielt = orte.find(o => o[0] === wo)[1];
+    return {...r, hint: () => [[X, 130], [F.zielt, 250]]};
+  }
+};
+/* Dinge ziehen oder antippen; goal(it, p): Zielplatz [x, y, s], 'nein' oder nichts */
+function ziehen(its, goal, gut, schlecht, tipp, griff = 46) {
+  let on = null, from = null, far = 0, off = null;
+  const setz = (it, x, y, s) => { it.el.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+  for (const it of its) { it.el = put($('fui'), `<g class="fz"><g>${it.svg}</g></g>`); setz(it, it.x, it.y, it.s); }
+  return {
+    hint() { const it = its.find(i => !i.in && tipp(i)), g = it && goal(it, null); return Array.isArray(g) ? [[it.x, it.y], [g[0], g[1]]] : null; },
+    down(p) { on = its.filter(i => !i.in).map(i => [i, Math.hypot(i.x - p[0], i.y - p[1])]).filter(a => a[1] < (a[0].weit || griff)).sort((a, b) => a[1] - b[1])[0]?.[0]; if (!on) return; from = p; far = 0; off = [on.x - p[0], on.y - p[1]]; on.el.classList.remove('fz'); setz(on, on.x, on.y, on.s * 1.080); squeak(); },
+    move(p) { if (!on) return; far = Math.max(far, Math.hypot(p[0] - from[0], p[1] - from[1])); setz(on, p[0] + off[0], p[1] + off[1], on.s * 1.080); },
+    up(p) {
+      if (!on) return; const it = on; on = null; it.el.classList.add('fz'); const g = goal(it, far < 8 ? null : [p[0] + off[0], p[1] + off[1]]);
+      if (Array.isArray(g)) { it.in = true; setz(it, ...g); return gut(it); }
+      setz(it, it.x, it.y, it.s); if (g !== 'nein') return;
+      tone(196, 0, .16); tone(147, .14, .24); const e = it.el.firstElementChild; e.classList.remove('shake'); void e.getBoundingClientRect(); e.classList.add('shake'); schlecht?.(it);
+    }
+  };
+}
+function schritt(n) {
+  F.busy = false; F.st = n; F.do = null; $('fg').setAttribute('opacity', 0); const d = STEP[n](); F.do = d; F.idle = performance.now();
+  const c = F.c, f = FISCH[c.f], o = f || MUELL[c.f], k = n === 'ablage' ? (!f ? 'fmuell' : F.L.mess ? 'fmess' : 'feimer') : {koeder: 'fkoeder', wurf: 'fwurf', biss: 'fwart', kurbel: f ? 'fkurbel' : 'fhaengt', kescher: 'fkescher'}[n];
+  if (n === 'koeder' && F.intro) { F.intro = false; F.key = k; F.txt = ANG[k]; say(ANG['fl' + F.i], ['fl' + F.i]); say(ANG[k], [k], true); }
+  else if (n === 'koeder' && F.sagt) { sag(F.sagt); F.sagt = ''; }
+  else sag(k, n === 'ablage' ? `${o.art} ${o.n}! ` : '');
+}
+function weiter(n, ms) { if (F.busy) return; F.busy = true; $('fg').setAttribute('opacity', 0); later(() => schritt(n), ms); }
+function ringe(x) { put($('fringe'), `<g><ellipse class="ring" cx="${x}" cy="${WY + 2}" rx="26" ry="8" fill="none" stroke="#fff" stroke-width="4"/><ellipse class="ring" style="animation-delay:.2s" cx="${x}" cy="${WY + 2}" rx="16" ry="5" fill="none" stroke="#fff" stroke-width="3"/><path class="ring" d="M${x - 14} ${WY - 8}l-6-12M${x} ${WY - 12}v-14M${x + 14} ${WY - 8}l6-12" stroke="#d8f6f6" stroke-width="5" stroke-linecap="round"/></g>`); while ($('fringe').childElementCount > 4) $('fringe').firstElementChild.remove(); }
+function fertig() {
+  F.do = null; done['f:' + (F.i + 1)] = 1; keep('capy-done', JSON.stringify(done)); fanfare(); const i = F.i;
+  $('ffang').innerHTML = F.fang.map(([k, wo]) => `<svg viewBox="-52 -36 104 72" role="img" aria-label="${(FISCH[k] || MUELL[k]).n}"><g transform="translate(${FISCH[k] ? 5 : 0} 0) scale(${(FISCH[k] ? 86 / lang(k) : .85).toFixed(2)})">${ding(k)}</g>${wo === 'see' ? '<path d="M-40 26q7-6 14 0t14 0t14 0t14 0t14 0" fill="none" stroke="#58c7c2" stroke-width="5" stroke-linecap="round"/>' : wo === 'tonne' ? '<path d="M26 20l6 7 12-14" fill="none" stroke="#3f9a3f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' : ''}</svg>`).join('');
+  $('fteam').innerHTML = capy({...OPA, cls: 'dance'}) + capy({...KIND, cls: 'dance'}); $('fnext').hidden = false;
+  later(() => { $('fwin').classList.add('on'); say(ANG.fgut, ['fgut']); }, 500); F.i = i;
+}
+$('fagain').onclick = () => { squeak(); angeln(F.i); };
+$('fnext').onclick = () => { pling(); F.i + 1 < TOUR.length ? angeln(F.i + 1) : teich(); };
+
+/* ---------- Bewegung ---------- */
+function lauf(dt) {
+  F.t += dt; const {c, t} = F, f = FISCH[c.f], S = f ? FISCH[c.f].a * F.s : 0;
+  if (F.soll !== undefined) F.rute += (F.soll - F.rute) * Math.min(1, dt * 9);
+  if (F.flug) {
+    const g = F.flug; g.t += dt / .7;
+    if (g.t >= 1) {
+      F.flug = null; F.sx = g.x; F.tief = WY + 14; F.soll = -48; platsch(.8); ringe(g.x);
+      if (Math.abs(g.x - F.fx) > 46) { F.busy = true; sag('fweit'); later(() => { F.sx = null; F.busy = false; F.do.zeig?.(); }, 1700); } else weiter('biss', 900);
+    }
+  }
+  /* Schwimmer, Haken und Fisch */
+  if (F.st === 'wurf' && F.sx === null) { F.fx = F.hx + Math.sin(t * .9) * (F.L.amp || 0) * (f ? 1 : 0); F.do?.zeig?.(); }
+  if (F.sx !== null && F.st !== 'kurbel' && F.st !== 'kescher') F.tief += ((f ? F.fy : F.fy - 14) - F.tief) * Math.min(1, dt * 3);
+  if (F.st === 'biss' && !F.busy) {
+    F.schreck = Math.max(0, (F.schreck || 0) - dt);
+    const zx = F.schreck ? F.sx + 74 : F.sx + S + 3; if (f) F.fx += (zx - F.fx) * Math.min(1, dt * (F.schreck ? 6 : 2.600)); else F.fx = F.sx;
+    F.pt -= dt;
+    if (F.pt <= 0) {
+      if (F.tauch) { F.tauch = 0; $('fui').innerHTML = ''; kopf('Zu spät!'); tone(262, 0, .16); tone(196, .16, .26); F.weg = true; F.sagt = 'fspaet'; weiter('koeder', 700); }
+      else if (F.zupf) { F.zupf = 0; F.zahl++; F.pt = rnd(.8, 1.500); }
+      else if (F.zahl < F.L.zupf) { F.zupf = 1; F.pt = .8; tone(330, 0, .06, 'sine', .08); tone(330, .25, .06, 'sine', .08); }
+      else { F.tauch = 1; F.pt = F.L.offen || 1e9; platsch(.35); ringe(F.sx); say(ANG.fbiss, ['fbiss']); kopf('Biss! Schlag an!'); $('fui').innerHTML = `<circle class="nudge" cx="${F.sx}" cy="${WY + 2}" r="32" fill="none" stroke="#ff8a1f" stroke-width="7"/><g transform="translate(${F.sx} ${WY - 62})"><path class="pp" d="M-7-24H7L4 6H-4ZM0 12a6 6 0 1 1-.1 0Z" fill="#e2432f" stroke="#fff" stroke-width="3" paint-order="stroke"/></g>`; }
+      if (F.st === 'biss' && !F.tauch && F.zahl === 0 && !F.zupf) kopf('Psst … warten!');
+    }
+  }
+  if (F.st === 'kurbel' && !F.busy) {
+    if (F.zieht) { F.q = Math.max(0, F.q - dt * .05); F.rr = (F.rr || 0) - dt; if (F.rr < 0) { F.rr = .07; tone(900, 0, .02, 'square', .03); } }
+    if (F.zieht || F.flucht > 0 && F.q > .12 && F.q < .92) { F.zt -= dt; if (F.zt <= 0) { F.zieht = !F.zieht; if (F.zieht) F.flucht--; F.zt = F.zieht ? 1.900 : c.stark ? 2 : 1.500; F.spann = 0; kopf(F.zieht ? 'Er zieht! Nicht kurbeln!' : 'Jetzt kurbeln!'); sag(F.zieht ? 'fzieht' : 'flos'); if (F.zieht) { platsch(.4); $('fg').setAttribute('opacity', 0); } } }
+    F.spann = Math.max(0, F.spann - dt * .4);
+    if ($('fbal')) $('fbal').innerHTML = F.zieht ? `<rect x="8" y="184" width="116" height="15" rx="7" fill="#fffaf0" stroke="#d9b98a" stroke-width="2"/><rect x="11" y="187" width="${Math.max(4, 110 * F.spann)}" height="9" rx="4.500" fill="${F.spann > .6 ? '#e2432f' : '#ffb02e'}"/>` : '';
+    const zieh = F.zieht ? Math.sin(t * 9) * 9 + 14 : Math.sin(t * 7) * 3;
+    F.fx = F.von[0] + (172 - F.von[0]) * F.q + zieh; F.fy = F.von[1] + (WY + 20 - F.von[1]) * F.q + Math.cos(t * 6) * 3;
+    $('fq').setAttribute('stroke-dasharray', `${(F.q * 314).toFixed(0)} 400`); $('fq').setAttribute('stroke', F.zieht ? '#e2432f' : '#ffd23c'); F.soll = F.zieht ? -34 : -62;
+  }
+  if (F.st === 'kescher' && !F.hoch) F.fy = WY + 20 + Math.sin(t * 8) * 3;
+  if (F.st !== 'kescher') F.hoch = false; else if (F.hoch) F.fy -= dt * 34;
+  const el = $('ffi'), fest = F.st === 'kurbel' || F.st === 'kescher';
+  if (el) {
+    el.setAttribute('transform', `translate(${F.fx.toFixed(1)} ${(F.fy + (fest ? 0 : Math.sin(t * 1.700) * 3)).toFixed(1)}) rotate(${(fest && f ? 14 + Math.sin(t * 9) * (F.zieht ? 9 : 5) : f ? 0 : -18).toFixed(1)}) scale(${f ? -F.s : F.s} ${F.s})`);
+    $('ffj').setAttribute('transform', f ? `skewY(${(Math.sin(t * (fest ? 14 : 5)) * 3).toFixed(1)})` : '');
+  }
+  /* Rute und Schnur */
+  const [a, b] = spitze(); let schnur = '', sw = '';
+  const pose = (x, y, r = 0) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><path d="M0-20V-9" stroke="#5f6c74" stroke-width="3"/><circle r="9" fill="#fffaf0"/><path d="M-9 0A9 9 0 0 1 9 0Z" fill="#e2432f"/><circle r="9" fill="none" stroke="#7a2418" stroke-width="1.500"/></g>`;
+  const haken = (x, y) => `<path d="M${x.toFixed(1)} ${(y - 8).toFixed(1)}v8q0 6-5 6t-5-5" fill="none" stroke="#3b464c" stroke-width="2.500" stroke-linecap="round"/>${F.st !== 'kurbel' && F.st !== 'kescher' && F.st !== 'koeder' ? `<g transform="translate(${(x - 4).toFixed(1)} ${(y + 4).toFixed(1)}) scale(.42)">${KOEDER[F.mag][1]}</g>` : ''}`;
+  if (F.flug) { const g = F.flug, u = g.t, x = g.von[0] + (g.x - g.von[0]) * u, y = g.von[1] + (WY - g.von[1]) * u * u - 50 * Math.sin(u * Math.PI) * (1 - u * .4); schnur = `M${a} ${b}Q${(a + x) / 2} ${Math.min(b, y) - 16} ${x} ${y}`; sw = pose(x, y, u * 300) + haken(x, y + 16); }
+  else if (F.st === 'kurbel' || F.st === 'kescher') { const mx = F.fx - (f ? S : 8), my = F.fy + (f ? -S * .24 : -12); if (!F.hoch) schnur = `M${a} ${b}L${mx.toFixed(1)} ${my.toFixed(1)}`; }
+  else if (F.sx !== null) { const wy = WY + (F.tauch ? 17 : 0) + (F.zupf ? Math.sin(t * 26) * 4 + 3 : Math.sin(t * 2) * 1.500), wx = F.sx + (F.zupf ? Math.sin(t * 19) * 2.500 : 0); schnur = `M${a} ${b}Q${(a + wx) / 2} ${WY - 22} ${wx} ${wy - 18}M${wx} ${wy + 9}V${F.tief - 8}`; sw = `<g opacity="${F.tauch ? .55 : 1}">${pose(wx, wy, F.zupf ? Math.sin(t * 22) * 13 : 0)}</g>${haken(wx, F.tief)}`; }
+  else { const y = b + 26 + Math.sin(t * 2) * 1.500; schnur = `M${a} ${b}V${y}`; sw = pose(a, y + 14) + haken(a, y + 34); }
+  const zug = fest && !F.hoch ? (F.zieht ? 1 : .5) : 0, biege = `Q${HAND[0] + (a - HAND[0]) * .55 - 4 * zug} ${HAND[1] + (b - HAND[1]) * .55 - 24 * zug} ${a} ${b}`;
+  $('frute').innerHTML = `<path d="${schnur}" fill="none" stroke="#fff" stroke-width="2"/><path d="M${HAND[0] - (a - HAND[0]) * .16} ${HAND[1] - (b - HAND[1]) * .16}${biege}" fill="none" stroke="#6b431f" stroke-width="5" stroke-linecap="round"/><path d="M${HAND[0] - (a - HAND[0]) * .16} ${HAND[1] - (b - HAND[1]) * .16}L${HAND[0] + (a - HAND[0]) * .2} ${HAND[1] + (b - HAND[1]) * .2}" stroke="#d9a262" stroke-width="8" stroke-linecap="round"/><circle cx="${HAND[0] + 4}" cy="${HAND[1] + 5}" r="6" fill="#5f6c74"/>${sw}`;
+  /* Wer zögert, bekommt es gezeigt */
+  const g = $('fg'), idle = performance.now() - F.idle;
+  if (idle > 5200 && F.do && !F.busy && F.st !== 'biss') {
+    const h = F.do.hint?.(); if (h) { const u = ((idle - 5200) / 1700) % 1.250, q = Math.min(1, u) * (h.length - 1), j = Math.min(h.length - 2, q | 0), z = q - j; g.setAttribute('cx', h[j][0] + (h[j + 1][0] - h[j][0]) * z); g.setAttribute('cy', h[j][1] + (h[j + 1][1] - h[j][1]) * z); g.setAttribute('opacity', u > 1 ? 0 : .9); } else g.setAttribute('opacity', 0);
+    if (idle > 16000) { F.idle = performance.now() - 5200; say(F.txt, [F.key]); }
+  }
+}
+requestAnimationFrame(function takt(z) { requestAnimationFrame(takt); const dt = Math.min(.05, (z - alt) / 1000); alt = z; if (F && document.body.dataset.v === 'angel' && $('frute')) lauf(dt); });
+
+/* ---------- Finger ---------- */
+const wo = e => { const m = $('ab').getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
+let finger = null;
+$('ab').addEventListener('pointerdown', e => { if (finger !== null || !F?.do || F.busy) return; e.preventDefault(); finger = e.pointerId; try { $('ab').setPointerCapture(e.pointerId); } catch {} F.idle = performance.now(); $('fg').setAttribute('opacity', 0); F.do.down?.(wo(e)); });
+$('ab').addEventListener('pointermove', e => { if (e.pointerId !== finger || !F?.do) return; F.idle = performance.now(); for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) F.do?.move?.(wo(q)); });
+for (const n of ['pointerup', 'pointercancel']) $('ab').addEventListener(n, e => { if (e.pointerId !== finger) return; finger = null; F?.do?.up?.(wo(e)); });
+$('opa').onclick = () => { pling(); teich(); };
+return {teich, angeln, lauf, TOUR, get F() { return F; }};
+};
+</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -719,7 +1043,10 @@ function koch(art) {
     const kurz = (von, bis, len, vol) => { const s = c.createOscillator(), v = c.createGain(), z = c.currentTime + Math.random() * .08; s.type = 'sine'; s.frequency.setValueAtTime(von, z); s.frequency.exponentialRampToValueAtTime(bis, z + len); v.gain.setValueAtTime(0, z); v.gain.linearRampToValueAtTime(vol, z + .008); v.gain.exponentialRampToValueAtTime(.001, z + len); s.connect(v).connect(g); s.start(z); s.stop(z + len + .02); };
     const knack = vol => { const s = c.createBufferSource(), k = c.createBiquadFilter(), v = c.createGain(), z = c.currentTime + Math.random() * .08; s.buffer = b; k.type = 'bandpass'; k.frequency.value = 2200 + Math.random() * 3800; k.Q.value = 3; v.gain.setValueAtTime(vol, z); v.gain.exponentialRampToValueAtTime(.001, z + .03); s.connect(k).connect(v).connect(g); s.start(z, Math.random() * 1.8, .05); };
     let uhr = 0;
-    if (art === 'ofen') { rausch('lowpass', 420, .4, .16); rausch('bandpass', 720, .7, .11); brumm(98, .035); brumm(196, .03); }
+    if (art === 'see') { /* Wellen am Steg, ab und zu ein Vogel */
+      const v = rausch('lowpass', 520, .4, .11), o = c.createOscillator(), m = c.createGain(); o.frequency.value = .22; m.gain.value = .06; o.connect(m).connect(v.gain); o.start(t); q.push(o);
+      uhr = setInterval(() => { if (Math.random() < .16) { const f = 1900 + Math.random() * 900; for (let i = 0; i < 3; i++) setTimeout(() => { if (ton?.g === g) kurz(f, f * 1.350, .09, .035); }, i * 150); } }, 900);
+    } else if (art === 'ofen') { rausch('lowpass', 420, .4, .16); rausch('bandpass', 720, .7, .11); brumm(98, .035); brumm(196, .03); }
     else {
       rausch('bandpass', 480, .5, .075); brumm(120, .014); /* Abzugshaube */
       if (art === 'brat' || art === 'frittier') {
@@ -732,6 +1059,16 @@ function koch(art) {
     }
     ton = {g, q, uhr, art};
   } catch {}
+}
+/* Platschen: kurzes Rauschen, das tiefer wird */
+function platsch(vol = .6) {
+  if (mute || !vol) return;
+  try {
+    const c = sound(), t = c.currentTime, n = c.createBuffer(1, c.sampleRate * .5 | 0, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), k = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; k.type = 'bandpass'; k.Q.value = .8; k.frequency.setValueAtTime(1700, t); k.frequency.exponentialRampToValueAtTime(320, t + .35);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * .5, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .45); s.connect(k).connect(g).connect(c.destination); s.start(t);
+  } catch {}
+  tone(240, .03, .14, 'sine', .12 * vol); tone(420, .12, .1, 'sine', .08 * vol);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) tonweg(); else if (kochart) koch(kochart); });
 const pling = () => [523, 659, 784].forEach((f, i) => tone(f, i * .08));
@@ -2132,6 +2469,9 @@ $('wnext').onclick = () => W.i + 1 < CAMP.length ? wstart(W.i + 1) : camp();
 /* ---------- Aufräumen: steht in aufraeumen.js; fehlt die Datei, fehlt nur das Schild ---------- */
 const raeumen = window.Aufraeumen?.({$, TXT, PACK, done, put, inner, capy, say, show, later, home, keep, tone, pling, fanfare, squeak});
 if (!raeumen) $('auf').remove();
+/* ---------- Angeln mit Opa: steht in angeln.js ---------- */
+const angel = window.Angeln?.({$, TXT, PACK, done, put, inner, capy, say, show, later, home, keep, tone, pling, fanfare, squeak, koch, platsch, LOCK});
+if (!angel) $('opa').remove();
 
 /* ---------- Stimme einrichten ---------- */
 const db = new Promise((ok, no) => { try { const q = indexedDB.open('capy-stimme', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => ok(q.result); q.onerror = no; } catch (e) { no(e); } });
@@ -2289,7 +2629,7 @@ $('wipe').onclick = wipe;
 $('fin').onclick = () => { if (!busy) proof(); };
 $('again').onclick = () => draw(at);
 $('next').onclick = () => at + 1 < KEYS[set].length ? draw(at + 1) : bye();
-$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'war') { hush(); camp(); } else if (v === 'tidy') { hush(); raeumen.rooms(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
+$('hm').onclick = () => { const v = document.body.dataset.v; if (v === 'draw') grid(set); else if (v === 'kit') { hush(); cook(); } else if (v === 'war') { hush(); camp(); } else if (v === 'tidy') { hush(); raeumen.rooms(); } else if (v === 'angel') { hush(); angel.teich(); } else if (v === 'voice') { leave(); show('start'); } else home(); };
 $('moon').onclick = bye;
 $('wake').onclick = () => { pling(); home(); };
 $('snd').classList.toggle('off', mute);
@@ -2302,7 +2642,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 /* Neue Version geladen: an derselben Stelle weitermachen */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({v: document.body.dataset.v, set, at, chap}));
-hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'rooms' || d.v === 'tidy') raeumen?.rooms(); else if (d.v === 'home') show('home'); });
+hot?.ready?.(d => { if (!d?.v || d.v === 'start') return; set = d.set || 'abc'; if (d.v === 'draw') draw(d.at || 0); else if (d.v === 'grid') grid(set); else if (d.v === 'cook' || d.v === 'kit') cook(d.chap || 0); else if (d.v === 'camp' || d.v === 'war') camp(); else if (d.v === 'rooms' || d.v === 'tidy') raeumen?.rooms(); else if (d.v === 'teich' || d.v === 'angel') angel?.teich(); else if (d.v === 'home') show('home'); });
 }
 </script>
 <button id="holen"><img src="icon.png" alt="">Als App holen</button>
