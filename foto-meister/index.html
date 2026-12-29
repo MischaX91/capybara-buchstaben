@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Foto-Meister: fotorealistisch malen lernen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#26272a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Foto-Meister">
+<style>
+/* Neutrales Grau wie im Atelier: farbige Flächen drumherum würden das Auge beim Farbvergleich täuschen */
+:root{--g0:#1d1e20;--g1:#27282b;--g2:#35373b;--g3:#4b4e54;--t:#f1f0ed;--t2:#b9bbbf;--ak:#f0b541;--ok:#74c48a;--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}*{box-sizing:border-box;scrollbar-width:none;-webkit-tap-highlight-color:transparent}
+*::-webkit-scrollbar{display:none}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--g1);color:var(--t);font:500 16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:var(--g2);border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.haupt{background:var(--ak);color:#231a05;font-weight:700}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.seite{position:fixed;inset:var(--so) 0 0;display:none}body[data-v=start] #start,body[data-v=mal] #mal,body[data-v=fertig] #fertig,body[data-v=brief] #brief{display:flex}
+/* Übersicht */
+#start{flex-direction:column;align-items:center;overflow-y:auto;padding:32px 20px 48px;touch-action:pan-y;-webkit-overflow-scrolling:touch}#start>*{width:min(100%,1040px);flex:none}
+#kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}#kopf p{color:var(--t2);max-width:34em;margin-top:8px;font-size:18px}
+#karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.karte{display:block;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--g2);transition:transform .15s}.karte:active{transform:scale(.985)}
+.karte .b{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--g3)}.karte canvas,.karte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.karte .x{display:block;padding:14px 16px 16px}.karte b{display:block;font-size:20px;line-height:1.2}.karte small{display:block;color:var(--t2);font-size:15px;margin-top:3px}
+.rang{position:absolute;right:10px;top:10px;padding:4px 12px;border-radius:20px;background:#000a;font-size:14px;font-weight:700}.rang.m{background:var(--ak);color:#231a05}.rang.g{background:#d5d8dd;color:#22252a}
+.karte.dran{box-shadow:0 0 0 3px var(--ak)}
+/* Malplatz */
+#mal{display:none;gap:12px;padding:12px;padding-bottom:calc(12px + var(--su))}
+#links{width:272px;flex:none;display:flex;flex-direction:column;gap:10px;min-height:0}
+#oben{display:flex;gap:8px;align-items:center}#oben button{padding:0 14px}#oben b{flex:1;font-size:17px;line-height:1.15}
+#punkte{display:flex;gap:5px}#punkte i{flex:1;height:6px;border-radius:3px;background:var(--g3)}#punkte .f{background:var(--ok)}#punkte .d{background:var(--ak)}
+#vorb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#000;cursor:crosshair;touch-action:none;flex:none}#vorb canvas{width:100%;height:100%;display:block}#vorb span{position:absolute;left:8px;bottom:6px;font-size:13px;padding:1px 8px;border-radius:8px;background:#000a;pointer-events:none}
+#text{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y}#text h2{font-size:21px;line-height:1.2;margin-bottom:6px}#text p{font-size:16.500px}#merk{margin-top:8px!important;color:var(--ak)}
+#stand{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.25;min-height:56px}#stand svg{width:56px;height:56px;flex:none}#stand text{font:700 14px "Segoe UI",system-ui;fill:var(--t);text-anchor:middle}
+.reihe{display:flex;gap:8px}.reihe button{flex:1;padding:0 8px}#fertig .reihe button,#brief .reihe button{white-space:nowrap;padding:0 22px}
+#mitte{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+#lw{position:relative;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 6px 30px #0007;touch-action:none;cursor:none}#lw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ring{position:absolute;border:1.500px solid #fff;outline:1px solid #0008;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none}
+#demo{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:5px 14px;border-radius:16px;background:#000b;font-weight:600;display:none;white-space:nowrap;pointer-events:none}
+#rechts{width:116px;flex:none;display:flex;flex-direction:column;gap:10px;align-items:stretch;justify-content:center;min-height:0}
+#wz{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wz button{padding:3px 0 4px;min-height:54px;font-size:11.500px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#wz svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+#wz [aria-pressed=true],#schab[aria-pressed=true]{background:var(--t);color:#1d1e20}
+#farben{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#farben button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #fff3;font-size:13px;font-weight:700}#farben [aria-pressed=true]{outline:3px solid var(--ak);outline-offset:2px}
+label.rg{display:block;font-size:13px;color:var(--t2)}input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--ak);touch-action:none}
+#schab{min-height:44px;font-size:13px;padding:0 6px;line-height:1.15}
+/* Ergebnis und Meisterbrief */
+#fertig,#brief{flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:24px;text-align:center;overflow-y:auto;touch-action:pan-y}#fertig>*,#brief>*{flex:none}
+#fertig p,#brief p{max-width:36em;color:var(--t2);font-size:18px}
+#paar{display:flex;gap:18px;justify-content:center}#paar figure{margin:0}#paar canvas{width:min(42vw,50vh,420px);display:block;border-radius:4px;box-shadow:0 6px 30px #0007}#paar figcaption{margin-top:8px;color:var(--t2)}
+#siegel{width:104px;height:104px}.zu{animation:zu .5s cubic-bezier(.3,1.500,.5,1)}@keyframes zu{from{transform:scale(2.200) rotate(-18deg);opacity:0}}
+#urk{background:#f6f1e4;color:#2b2417;border-radius:6px;padding:28px 30px 26px;box-shadow:0 8px 40px #0008;outline:2px solid #b8923a;outline-offset:-12px;width:min(100%,720px)}#urk h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,6vw,54px)}#urk p{color:#5c5139;margin:8px auto 18px}#galerie{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#galerie img{width:100%;aspect-ratio:1;display:block}
+#lade{position:fixed;inset:0;display:none;place-items:center;background:#1d1e20e6;font-size:20px;z-index:9}#lade.an{display:grid}
+@media (orientation:portrait){#mal{flex-direction:column;gap:10px}
+#links{width:auto;display:grid;grid-template-columns:clamp(112px,31vw,270px) 1fr;grid-template-rows:auto auto auto 1fr auto auto;gap:7px 14px;flex:none;max-height:44vh}#oben,#punkte{grid-column:1/-1}#vorb{grid-row:3/7;align-self:start}#text{grid-column:2;grid-row:3/5}#stand{grid-column:2}#links .reihe{grid-column:2}
+#rechts{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}#wz{grid-column:1/-1;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#farben{grid-column:1;grid-row:2/4;grid-template-columns:repeat(6,1fr);align-content:center;max-width:330px}#schab{grid-column:1/-1}label.rg{grid-column:2;display:flex;align-items:center;gap:8px}#farben[hidden]~label.rg{grid-column:auto}}
+@media (orientation:portrait) and (max-width:560px){#mal{padding:8px;gap:7px}#text h2{font-size:17px;margin-bottom:2px}#text p{font-size:14px;line-height:1.3}#stand{min-height:42px;font-size:13px}#stand svg{width:42px;height:42px}.reihe button{min-height:42px;font-size:14px}#oben button{min-height:42px}#wz button{min-height:48px;font-size:10px}#farben{gap:5px}#paar{gap:8px}#galerie{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:560px) and (orientation:landscape){#mal{padding:6px;gap:8px}#links{width:232px;gap:5px}#vorb{width:112px;aspect-ratio:1}#text h2{font-size:16px}#text p{font-size:13.500px;line-height:1.3}#stand{min-height:36px;font-size:12.500px}#stand svg{width:36px;height:36px}#oben button,.reihe button{min-height:38px;font-size:13px}#wz{grid-template-columns:repeat(3,1fr);gap:4px}#wz button{min-height:36px;font-size:0;border-radius:9px}#rechts{gap:5px;width:124px}#farben{grid-template-columns:repeat(4,1fr);gap:5px}label.rg{line-height:1.1}#schab{min-height:32px}input[type=range]{height:22px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+</style>
+</head>
+<body data-v="start">
+<section class="seite" id="start">
+  <div id="kopf"><div><h1>Foto-Meister</h1><p>Lerne malen, bis es aussieht wie ein Foto. Jede Technik übst du Schritt für Schritt, danach kommt die Meisterprüfung.</p></div><button id="zumbrief" hidden>Meisterbrief ansehen</button></div>
+  <div id="karten"></div>
+</section>
+<section class="seite" id="mal">
+  <div id="links">
+    <div id="oben"><button id="raus" aria-label="Zurück zur Übersicht">←</button><b id="titel"></b><button id="ton" aria-label="Vorlesen an oder aus"></button></div>
+    <div id="punkte" role="img"></div>
+    <div id="vorb"><canvas id="vb" width="400" height="400"></canvas><span id="vname">Ziel</span></div>
+    <div id="text"><h2 id="st"></h2><p id="sa"></p><p id="merk"></p></div>
+    <div id="stand"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" fill="none" stroke="#4b4e54" stroke-width="7"/><circle id="bogen" cx="28" cy="28" r="23" fill="none" stroke="#f0b541" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 200" transform="rotate(-90 28 28)"/><text x="28" y="33" id="proz">0 %</text></svg><span id="rat" role="status"></span></div>
+    <div class="reihe"><button id="vor">Vormachen</button><button id="pruef">Prüfen</button></div>
+    <div class="reihe"><button id="neu">Schritt neu</button><button id="weiter" class="haupt" disabled>Weiter</button></div>
+  </div>
+  <div id="mitte"><div id="lw"><canvas id="c" width="800" height="800"></canvas><canvas id="hi" width="400" height="400"></canvas><div id="ring"></div><div id="demo"></div></div></div>
+  <div id="rechts">
+    <div id="wz" role="group" aria-label="Werkzeuge"></div>
+    <div id="farben" role="group" aria-label="Farben"></div>
+    <label class="rg">Größe<input type="range" id="gr" min="0" max="100"></label>
+    <label class="rg">Druck<input type="range" id="dr" min="5" max="100"></label>
+    <button id="schab"></button>
+  </div>
+</section>
+<section class="seite" id="fertig"><svg id="siegel" viewBox="0 0 100 100" aria-hidden="true"></svg><h1 id="fh"></h1><p id="fp"></p><div id="paar"></div><div class="reihe"><button id="nochmal">Prüfung wiederholen</button><button id="heim" class="haupt">Nächste Technik</button></div></section>
+<section class="seite" id="brief"><div id="urk"><h1>Meisterbrief</h1><p>Alle sechs Techniken der fotorealistischen Malerei sind gemeistert: Licht und Schatten, weiche Übergänge, Glanz, Struktur, Durchsichtiges und feine Details.</p><div id="galerie"></div></div><div class="reihe"><button id="bheim" class="haupt">Zur Übersicht</button></div></section>
+<div id="lade">Dein Malplatz wird vorbereitet …</div>
+<script>
+/* Die sechs Motive, Punkt für Punkt berechnet. f(x, y, s, o) schreibt die Farbe (0..1) in o; s = Stufe:
+   0 ist der leere Untergrund, jede weitere Stufe bringt etwas dazu. a(x, y, name) = Schablone. */
+window.Motive = (() => {
+const cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, mx = (a, b, t) => a + (b - a) * t;
+const sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ha = (x, y) => { let q = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) | 0; q = Math.imul(q ^ q >>> 13, 1274126177); return ((q ^ q >>> 16) >>> 0) / 4294967296; };
+const no = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return mx(mx(ha(i, j), ha(i + 1, j), a), mx(ha(i, j + 1), ha(i + 1, j + 1), a), b); };
+const fb = (x, y, n = 4) => { let s = 0, a = .5, t = 0; for (let i = 0; i < n; i++) { s += a * no(x, y); t += a; a *= .5; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; } return s / t; };
+/* Zellmuster für Poren: Abstand zum nächsten Punkt */
+const ze = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let m = 9; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const X = i + a, Y = j + b, dx = X + .15 + .7 * ha(X, Y) - x, dy = Y + .15 + .7 * ha(X + 91, Y + 47) - y, d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
+const nrm = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+const mal = (o, k) => { o[0] *= k; o[1] *= k; o[2] *= k; }, hin = (o, r, g, b, t) => { o[0] += (r - o[0]) * t; o[1] += (g - o[1]) * t; o[2] += (b - o[2]) * t; };
+const LI = nrm(-.52, -.62, .6);
+/* Tisch mit weichem Hintergrund */
+function tisch(x, y, o, A, B) {
+  const t = sm(.34, .47, y), w = 1 - .42 * Math.hypot(x - .22, y - .1), b = 1.06 - .5 * Math.hypot((x - .3) * .8, y - .62);
+  for (let i = 0; i < 3; i++) o[i] = mx(A[i] * w, B[i] * b, t);
+  const k = (fb(x * 90, y * 90, 2) - .5) * .022 * t; o[0] += k; o[1] += k; o[2] += k;
+}
+/* Schlagschatten: hinten weich, vorn am Gegenstand scharf und dunkel */
+function schatten(x, y, cx, cy, rx, ry, tief) {
+  const so = .16 + .62 * cl((x - cx + rx) / (2 * rx)), d = Math.hypot((x - cx) / rx, (y - cy) / ry); return tief * (1 - sm(1 - so, 1 + so * .8, d));
+}
+const fenster = (nx, ny, nz, ax, ay, bx, by, w) => { /* Spiegelung eines Fensters auf einer Kugel */
+  const u = nx / (nz + .42), v = ny / (nz + .42), a = sm(ax - w, ax + w, u) * (1 - sm(bx - w, bx + w, u)) * sm(ay - w, ay + w, v) * (1 - sm(by - w, by + w, v));
+  const mxx = (ax + bx) / 2, myy = (ay + by) / 2, kreuz = (1 - sm(.012, .026, Math.abs(u - mxx))) + (1 - sm(.012, .026, Math.abs(v - myy))); return a * (1 - .8 * cl(kreuz));
+};
+
+const gips = {
+  a: (x, y) => 1 - sm(.2685, .2715, Math.hypot(x - .47, y - .47)),
+  f(x, y, s, o) {
+    tisch(x, y, o, [.5, .52, .56], [.66, .63, .6]); if (!s) return;
+    if (s >= 3) { const h = schatten(x, y, .665, .715, .27, .062, .74) * sm(.6, .67, y), k = .75 * Math.exp(-(((x - .485) / .13) ** 2) - ((y - .737) / .02) ** 2); mal(o, (1 - h) * (1 - k)); }
+    const a = this.a(x, y); if (a <= 0) return;
+    const nx = (x - .47) / .27, ny = (y - .47) / .27, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = nx * LI[0] + ny * LI[1] + nz * LI[2];
+    let t = .2 + .7 * sm(-.35, 1.05, l) ** 1.05;
+    if (s >= 2) { t *= 1 - .42 * Math.exp(-(((l + .1) / .24) ** 2)); t += .2 * Math.max(0, nx * .42 + ny * .88 - .1 * nz) ** 1.4 * sm(.12, -.35, l); }
+    if (s >= 4) { const h = Math.max(0, nx * -.3 + ny * -.36 + nz * .884); t += .12 * h ** 16 + .05 * h ** 5; const g = fb(nx * 40 + 5, ny * 40, 3) - .5; t += g * .035 * cl(l + .5); }
+    hin(o, t * 1.01, t * .985, t * .95, a);
+  }
+};
+
+const HI = [[0, .07, .12, .29], [.3, .2, .24, .44], [.58, .56, .37, .47], [.82, .92, .58, .38], [1, 1, .82, .52]];
+function himmelfarbe(t, o) { t = cl(t); for (let i = 1; i < HI.length; i++) if (t <= HI[i][0]) { const a = HI[i - 1], b = HI[i], u = (t - a[0]) / (b[0] - a[0]); for (let k = 0; k < 3; k++) o[k] = mx(a[k + 1], b[k + 1], u * u * (3 - 2 * u) * .5 + u * .5); return; } }
+const HO = .62, grat = [x => .5 - .085 * fb(x * 3.1 + 4, 1.5, 5) - .05 * Math.exp(-(((x - .2) / .16) ** 2)) + .06, x => .575 - .1 * fb(x * 4.3 + 11, 7.5, 5) - .09 * Math.exp(-(((x - .92) / .2) ** 2)) + .035, x => .645 - .1 * fb(x * 6 + 31, 3.5, 6) - .13 * Math.exp(-(((x - .02) / .2) ** 2)) + .03];
+const himmel = {
+  a(x, y, n) { if (n !== 'berg') return 1; const yy = y > HO ? HO - (y - HO) * .8 : y; let m = 0; for (const g of grat) m = Math.max(m, sm(-.001, .002, yy - g(x))); return m; },
+  f(x, y, s, o) {
+    if (!s) { o[0] = .955; o[1] = .945; o[2] = .925; const k = (no(x * 260, y * 260) - .5) * .02; o[0] += k; o[1] += k; o[2] += k; return; }
+    const see = y > HO, yy = see ? HO - (y - HO) * 1.25 : y; himmelfarbe(yy / HO, o);
+    if (s >= 2) { const dx = x - .6, dy = (yy - .545) * (see ? .55 : 1), d = Math.hypot(dx, dy); hin(o, 1, .72, .38, .75 * Math.exp(-d * d / .02)); hin(o, 1, .9, .66, .95 * Math.exp(-d * d / .0032)); if (!see) hin(o, 1, .985, .9, 1 - sm(.027, .031, d)); }
+    if (s >= 3) { const n = fb(x * 2.6 + 3 + fb(x * 5, yy * 9, 3), yy * 11 + 2, 6), c = sm(.5, .74, n) * sm(.02, .16, yy) * (1 - sm(.44, .55, yy)), u = fb(x * 2.6 + 3 + fb(x * 5, (yy + .02) * 9, 3), (yy + .02) * 11 + 2, 6), li = cl((n - u) * 5 + .55); hin(o, mx(.3, 1, li), mx(.2, .62, li), mx(.34, .46, li), c * .82); }
+    if (s >= 4) { const by = see ? HO - (y - HO) * .8 : y; const F = [[.56, .4, .47], [.33, .25, .36], [.1, .085, .15]]; for (let i = 0; i < 3; i++) { const g = grat[i](x), m = sm(-.001, .002, by - g); if (m > 0) { const d = cl((by - g) / .13), ne = fb(x * 34, by * 40 + i * 9, 3) - .5; const fr = (1 - i * .4) * .5 * d, k = 1 + ne * (.12 + .3 * (i === 2)); hin(o, mx(F[i][0], .86, fr) * k, mx(F[i][1], .56, fr) * k, mx(F[i][2], .45, fr) * k, m); } } }
+    if (see) { mal(o, .74); o[2] += .025;
+      if (s >= 5) { const t = (y - HO) / (1 - HO), n = fb(x * mx(26, 9, t), y * mx(190, 60, t), 3), k = (n - .5) * .55; mal(o, 1 + k); const b = Math.exp(-(((x - .6) / mx(.05, .12, t)) ** 2)); hin(o, 1, .86, .58, cl(sm(.52, .7, n) * b * 1.1)); } }
+  }
+};
+
+const kir = (x, y) => { const dx = x - .5, dy = y - .55, w = Math.atan2(dx, -dy), r = .245 * (1 - .13 * Math.exp(-w * w / .1) + .02 * Math.cos(2 * w)); return [dx / r, dy / r]; };
+const stiel = (x, y) => { let m = 9, tt = 0, px = 0, py = 0; for (let i = 0; i <= 26; i++) { const t = i / 26, a = 1 - t, X = a * a * .505 + 2 * a * t * .5 + t * t * .665, Y = a * a * .365 + 2 * a * t * .19 + t * t * .075, _ = 0; if (i) { const vx = X - px, vy = Y - py, u = cl(((x - px) * vx + (y - py) * vy) / (vx * vx + vy * vy)), d = Math.hypot(x - px - vx * u, y - py - vy * u); if (d < m) { m = d; tt = t - (1 - u) / 26; } } px = X; py = Y; } return [m, tt]; };
+const kirsche = {
+  a(x, y, n) { const [u, v] = kir(x, y); return 1 - sm(.993, 1.005, Math.hypot(u, v)); },
+  f(x, y, s, o) {
+    tisch(x, y, o, [.8, .79, .77], [.93, .91, .88]); if (!s) return;
+    if (s >= 3) { const h = schatten(x, y, .69, .775, .27, .05, .55) * sm(.68, .75, y); o[0] *= 1 - h * .8; o[1] *= 1 - h; o[2] *= 1 - h * .97; const k = .85 * Math.exp(-(((x - .51) / .11) ** 2) - ((y - .789) / .016) ** 2); hin(o, .2, .03, .04, k); const g = .3 * Math.exp(-(((x - .6) / .1) ** 2) - ((y - .8) / .02) ** 2); hin(o, .9, .25, .2, g * (1 - k)); }
+    const a = this.a(x, y); if (a > 0) {
+      const [nx, ny] = kir(x, y), nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = nx * LI[0] + ny * LI[1] + nz * LI[2], q = sm(-.45, 1.05, l);
+      let r = mx(.2, .83, q), g = mx(.004, .075, q * q), b = mx(.025, .1, q * q);
+      if (s >= 2) { const k = 1 - .5 * Math.exp(-(((l + .12) / .3) ** 2)); r *= k; g *= k; b *= k; const re = Math.max(0, nx * .5 + ny * .8 - .15) ** 2 * sm(.2, -.4, l); r += .62 * re; g += .13 * re; b += .09 * re; const m = Math.exp(-((nx / .3) ** 2) - ((ny + .92) / .15) ** 2); r *= 1 - .75 * m; g *= 1 - .6 * m; b *= 1 - .6 * m; }
+      if (s >= 5) { const fl = fb(nx * 26, ny * 26, 3); r += (fl - .5) * .05 * q; g += sm(.66, .8, fl) * .05 * q; const f = (1 - nz) ** 3 * .3; r += f * .8; g += f * .62; b += f * .6; const h = .3 * Math.max(0, -nx * .33 - ny * .4 + nz * .85) ** 14; r += h; g += h * .55; b += h * .55; const w = fenster(nx, ny, nz, -.55, -.62, -.2, -.24, .014) + .28 * fenster(nx, ny, nz, .42, .28, .58, .56, .03); r = mx(r, 1, w); g = mx(g, .97, w); b = mx(b, .95, w); }
+      hin(o, r, g, b, a);
+    }
+    if (s >= 4 && y < .42) { const [d, t] = stiel(x, y), w = mx(.0105, .0075, t) + .009 * sm(.9, 1, t) + .004 * sm(.12, 0, t), m = 1 - sm(w - .0015, w + .0015, d); if (m > 0) { const [e] = stiel(x + .004, y + .003), c = cl((d - e) / .005 * .5 + .5), n = no(x * 60, y * 200) * .12; hin(o, mx(.26, .62, c) + n, mx(.24, .66, c) + n, mx(.08, .25, c), m); } }
+  }
+};
+
+const orange = {
+  a: (x, y) => 1 - sm(.2785, .2815, Math.hypot(x - .48, (y - .49) * 1.03)),
+  f(x, y, s, o) {
+    tisch(x, y, o, [.36, .43, .47], [.55, .47, .39]); if (!s) return;
+    if (s >= 3) { const h = schatten(x, y, .68, .74, .28, .06, .72) * sm(.63, .7, y), k = .8 * Math.exp(-(((x - .49) / .13) ** 2) - ((y - .76) / .02) ** 2); o[0] *= (1 - h * .9) * (1 - k * .9); o[1] *= (1 - h) * (1 - k); o[2] *= (1 - h) * (1 - k); const g = .16 * Math.exp(-(((x - .6) / .12) ** 2) - ((y - .775) / .025) ** 2); hin(o, .9, .45, .1, g); }
+    const a = this.a(x, y); if (a <= 0) return;
+    const nx = (x - .48) / .28, ny = (y - .49) * 1.03 / .28, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), l = nx * LI[0] + ny * LI[1] + nz * LI[2], q = sm(-.5, 1.02, l);
+    let r = mx(.42, 1, q), g = mx(.115, .565, q), b = mx(.01, .05, q);
+    if (s >= 2) { const k = 1 - .4 * Math.exp(-(((l + .15) / .28) ** 2)); r *= k; g *= k; const re = Math.max(0, nx * .45 + ny * .85 - .1) ** 1.6 * sm(.15, -.4, l) * .42; r += re; g += re * .42; b += re * .1; }
+    if (s >= 4) {
+      const m = 1 / (.55 + .45 * nz), u = nx * m * 21, v = ny * m * 21, z = ze(u, v), zx = ze(u - .16, v - .19), hh = sm(.05, .42, z), h2 = sm(.05, .42, zx), dl = cl((hh - h2) * 1.6, -1, 1), fade = .35 + .65 * nz;
+      const k = 1 + dl * .3 * fade * cl(l + .45) - (1 - hh) * .13; r *= k; g *= k * (1 + (fb(u * .25, v * .25, 3) - .5) * .16); b *= k;
+      /* Stielansatz */ const sx = nx - .12, sy = ny + .7, d = Math.hypot(sx, sy * 1.9), w = Math.atan2(sy * 1.9, sx), st = .085 * (1 + .3 * Math.cos(5 * w)); const e = 1 - sm(st - .012, st + .012, d); const mu = Math.exp(-((d / .19) ** 2)) * .35; r *= 1 - mu; g *= 1 - mu * .9; if (e > 0) { r = mx(r, .42 + .12 * no(u * 9, v * 9), e); g = mx(g, .43, e); b = mx(b, .16, e); }
+    }
+    if (s >= 5) { const m = 1 / (.55 + .45 * nz), z = sm(.05, .42, ze(nx * m * 21, ny * m * 21)), h = Math.max(0, nx * -.32 + ny * -.38 + nz * .868), p = .85 * h ** 34 * (.35 + .85 * z) + .22 * h ** 9; r += p; g += p * .86; b += p * .72; }
+    hin(o, r, g, b, a);
+  }
+};
+
+function blatt(x, y, o, fein) {
+  const c = .82, z = .57, X = x - .36, Y = y - .62, u = X * c - Y * z, v = X * z + Y * c, n = fb(x * 4, y * 4, 4);
+  const li = 1.12 - .6 * Math.hypot(x - .3, y - .28); o[0] = (.17 + .1 * n) * li; o[1] = (.4 + .16 * n) * li; o[2] = (.09 + .05 * n) * li;
+  const av = Math.abs(v), ph = (u + 3 - av * .75) * 4.6, fr = Math.abs(ph - Math.floor(ph) - .5), ad = (.5 - Math.abs(fr)) , d = Math.abs(ph - Math.round(ph)) / 4.6 * .8;
+  const k = 1 - .16 * Math.exp(-((d / .028) ** 2)); mal(o, k);
+  const hv = Math.exp(-((av / .0085) ** 2)), sv = Math.exp(-((d / .0042) ** 2)) * .6 * sm(.01, .03, av); hin(o, .58, .73, .36, cl(hv + sv) * .62); mal(o, 1 - .3 * Math.exp(-(((v - .016) / .008) ** 2)));
+  if (fein) { const wx = x + .03 * fb(x * 13, y * 13, 2), wy = y + .03 * fb(x * 13 + 30, y * 13, 2), w = ze(wx * 74, wy * 74); mal(o, .955 + .06 * fb(x * 40, y * 40, 2) + .055 * sm(.1, .55, w)); }
+}
+const B2 = [0, 0, 0];
+const tropfen = {
+  e: (x, y) => { const dx = (x - .5) / .285, dy = (y - .5) / .245, w = Math.atan2(dy, dx), k = 1 + .025 * Math.sin(2 * w + 1) + .018 * Math.sin(3 * w); return [dx / k, dy / k]; },
+  a(x, y) { const [u, v] = this.e(x, y); return 1 - sm(.992, 1.006, Math.hypot(u, v)); },
+  f(x, y, s, o) {
+    blatt(x, y, o, 1); if (!s) return;
+    const [u, v] = this.e(x, y), d = Math.hypot(u, v);
+    if (s >= 2) { const h = .7 * (1 - sm(.78, 1.2, Math.hypot((x - .54) / .3, (y - .555) / .262))); mal(o, 1 - h); const g = Math.exp(-(((x - .7) / .07) ** 2) - ((y - .735) / .035) ** 2); hin(o, .72, .92, .42, g * .62); }
+    const a = this.a(x, y); if (a <= 0) return;
+    const nz = Math.sqrt(Math.max(0, 1 - d * d)), t = u * .6 + v * .8, q = sm(-.95, .95, t), n = .94 + .06 * nz;
+    let r = mx(.045, .42, q ** 1.35) * n, g = mx(.14, .74, q ** 1.15) * n, b = mx(.03, .2, q ** 1.4) * n;
+    if (s >= 3) { blatt(.5 + (x - .5) * .55 + u * nz * .02, .5 + (y - .5) * .55, B2, 0); const L = (B2[0] + B2[1] * 2 + B2[2]) / 4, M = .29, k = cl(L / M, .5, 1.75); const kk = 1 + (k - 1) * .85; r *= kk; g *= kk; b *= kk; }
+    if (s >= 4) { const c = Math.exp(-(((d - .83) / .12) ** 2)) * sm(.45, .95, t / (d + .01)); r = mx(r, .84, c * .8); g = mx(g, .98, c * .8); b = mx(b, .56, c * .8); const ra = sm(.88, 1, d) * sm(.5, -.4, t); r *= 1 - .75 * ra; g *= 1 - .72 * ra; b *= 1 - .7 * ra; const e = sm(.965, 1, d) * .45; r *= 1 - e; g *= 1 - e; b *= 1 - e; }
+    if (s >= 5) { const w = fenster(u, v, nz, -.6, -.66, -.27, -.33, .012), h = .16 * Math.exp(-(((u + .4) / .3) ** 2) - ((v + .46) / .24) ** 2), p = .5 * Math.exp(-(((d - .9) / .025) ** 2)) * sm(.8, 1, t / (d + .01)); const c = cl(w + h + p); r = mx(r, 1, c); g = mx(g, 1, c); b = mx(b, .98, c); const w2 = .9 * Math.exp(-(((u - .12) / .035) ** 2) - ((v + .62) / .025) ** 2); r = mx(r, 1, w2); g = mx(g, 1, w2); b = mx(b, 1, w2); }
+    hin(o, r, g, b, a);
+  }
+};
+
+const lo = x => { const t = (x - .485) / .372; return .54 - .175 * Math.max(0, 1 - Math.abs(t) ** 2.15) ** .92 + .018 * t; }, lu = x => { const t = (x - .505) / .352; return .545 + .098 * Math.max(0, 1 - Math.abs(t) ** 2.4) + .012 * t; };
+const IX = .505, IY = .474, IR = .147;
+/* Wimpern: unten am Lid dick, geschwungen, leicht gebüschelt */
+const WI = [];
+for (let i = 0; i < 74; i++) { const t = (i + ha(i, 3) * .9) / 74, x = .19 + .655 * t, bu = Math.sin(i * .9) * .16 + (ha(i, 5) - .5) * .3, w = (t - .36) * 1.55 + bu * .8, l = (.05 + .058 * Math.sin(Math.PI * cl(t * .8 + .14))) * (.68 + .45 * ha(i, 9)), y = lo(x) + .003; WI.push({p: [x, y, x + w * l * .12 , y - l * .22 + l * .12, x + w * l * 1.25, y - l * (.98 - .28 * Math.abs(w))], w: .0026 + .0016 * ha(i, 12)}); }
+for (let i = 0; i < 44; i++) { const t = (i + ha(i, 21)) / 44, x = .25 + .57 * t, w = (t - .4) * 1.5 + (ha(i, 25) - .5) * .8, l = (.022 + .02 * ha(i, 33)) * (.7 + .5 * t), y = lu(x) + .008; WI.push({p: [x, y, x + w * l * .2, y + l * .6, x + w * l * 1.2, y + l], w: .0015}); }
+const auge = {
+  haare: WI,
+  a(x, y, n) { const e = x > .115 && x < .856 ? sm(-.0015, .0015, y - lo(x)) * sm(-.0015, .0015, lu(x) - y) : 0; if (n === 'iris') return e * (1 - sm(IR - .001, IR + .003, Math.hypot(x - IX, y - IY))); return e; },
+  f(x, y, s, o) {
+    const L = lo(cl(x, .115, .855)), U = lu(cl(x, .155, .855)), an = 1 - .5 * Math.hypot(x - .35, y - .3), n = fb(x * 5, y * 5, 4) - .5;
+    o[0] = .87 * an + .05 * n + .03; o[1] = .645 * an + .05 * n + .02; o[2] = .54 * an + .04 * n + .02;
+    const fal = L - .062 - .012 * Math.sin((x - .1) * 4), dc = y - fal; const k1 = .42 * Math.exp(-((dc / (dc > 0 ? .026 : .011)) ** 2)) * sm(.1, .3, x) * (1 - sm(.86, .97, x)); o[0] *= 1 - k1; o[1] *= 1 - k1 * 1.15; o[2] *= 1 - k1 * 1.18;
+    const lid = Math.exp(-(((y - (L - .03)) / .018) ** 2)) * .1; hin(o, 1, .86, .77, lid); const sk = .22 * Math.exp(-(((y - (U + .075 + .02 * Math.sin(x * 3))) / .03) ** 2)) * sm(.1, .3, x) * (1 - sm(.7, .95, x)); mal(o, 1 - sk * .7); mal(o, 1 - .3 * Math.exp(-(((x - .06) / .1) ** 2) - ((y - .5) / .14) ** 2));
+    { const wx = x + .016 * fb(x * 21, y * 21, 2), wy = y + .016 * fb(x * 21 + 50, y * 21, 2), po = ze(wx * 62, wy * 88), fi = (sm(.05, .3, po) - .9) * .035 * sm(.35, .65, fb(x * 9 + 7, y * 9, 2)) + (fb(x * 95, y * 95, 3) - .5) * .05 + (ha(x * 1600, y * 1600) - .5) * .014; o[0] += fi; o[1] += fi; o[2] += fi; }
+    /* Lidrand unten */ if (y > U - .002) { const h = Math.exp(-(((y - U - .006) / .007) ** 2)) * sm(.13, .2, x) * (1 - sm(.82, .86, x)); hin(o, .9, .62, .56, h * .75); }
+    const e = this.a(x, y); if (e > 0) {
+      let r = .93, g = .92, b = .9; const d = Math.hypot(x - IX, y - IY), q = d / IR;
+      if (s >= 1) { const t = (x - .49) / .37, k = 1 - .4 * Math.abs(t) ** 2.4 - .16 * sm(.1, -.05, y - .5) - .12 * sm(.0, .1, y - .54); r = .9 * k; g = .845 * k; b = .825 * k; const ro = Math.exp(-(((x - .155) / .042) ** 2) - ((y - .545) / .035) ** 2); r = mx(r, .84, ro); g = mx(g, .47, ro); b = mx(b, .44, ro); }
+      if (s >= 2) { const i = 1 - sm(.965, 1.02, q); if (i > 0) { const w = sm(.36, .62, q); let R = mx(.5, .26, w), G = mx(.37, .46, w), B = mx(.2, .53, w); const hel = 1 + .5 * sm(-.2, .9, ((x - IX) * .5 + (y - IY) * .85) / IR); R *= hel; G *= hel; B *= hel; const ra = 1 - .82 * sm(.76, 1, q); R *= ra; G *= ra; B *= ra;
+        if (s >= 3) { const wi = Math.atan2(y - IY, x - IX) + 3.2, f = fb(wi * 17, q * 2.3, 3), f2 = fb(wi * 42 + 9, q * 4, 2), kr = sm(.5, .72, fb(wi * 9 + 40, q * 5, 3)); let m = .5 + 1.0 * f + .5 * (f2 - .5) - .3 * kr * sm(.42, .6, q); m = mx(1, cl(m, .35, 1.9), sm(.38, .46, q)); R *= m; G *= m; B *= m; const kg = Math.exp(-(((q - .56 - .05 * f) / .05) ** 2)) * .3; R += kg * .55; G += kg * .4; B += kg * .22; }
+        const p = 1 - sm(.375, .42, q); R = mx(R, .012, p); G = mx(G, .012, p); B = mx(B, .016, p); r = mx(r, R, i); g = mx(g, G, i); b = mx(b, B, i); } }
+      if (s >= 4) { const z = y - lo(x), k = 1 - .74 * Math.exp(-((z / .036) ** 2)) - .2 * Math.exp(-((z / .1) ** 2)); r *= k; g *= k * .985; b *= k * .985; const z2 = lu(x) - y, m = 1 - .3 * Math.exp(-((z2 / .012) ** 2)); r *= m; g *= m; b *= m; if (q > 1) { const ad = sm(.62, .75, 1 - Math.abs(fb(x * 11, y * 15, 4) - .5) * 9) * sm(1.15, 2, q) * .14; g *= 1 - ad; b *= 1 - ad; } }
+      if (s >= 5) { const X = (x - IX) / IR, Y = (y - IY) / IR, bg = .1 * X * X; const wf = (a, b2, c, d2, w) => sm(a - w, a + w, X) * (1 - sm(c - w, c + w, X)) * sm(b2 - w, b2 + w, Y - bg) * (1 - sm(d2 - w, d2 + w, Y - bg)); let h = wf(-.5, -.5, -.1, -.1, .018) * (1 - .75 * (1 - sm(.012, .03, Math.abs(X + .3)))); h += .55 * Math.exp(-(((X - .36) / .07) ** 2) - ((Y - .4) / .05) ** 2); const na = Math.exp(-(((lu(x) - y - .005) / .0035) ** 2)) * (.35 + .65 * sm(.45, .7, no(x * 34, 2))) * .8; h += na; h += .85 * Math.exp(-(((x - .165) / .011) ** 2) - ((y - .535) / .005) ** 2); h = cl(h); r = mx(r, 1, h); g = mx(g, 1, h); b = mx(b, 1, h); }
+      hin(o, r, g, b, e);
+    }
+    if (s >= 4) { const z = y - L, k = Math.exp(-((z / (z < 0 ? .0075 : .004)) ** 2)) * sm(.13, .2, x) * (1 - sm(.835, .87, x)); hin(o, .1, .055, .045, k * .92); }
+  },
+  nach(c, s) { if (s < 6) return; c.fillStyle = 'rgba(22,13,10,.94)'; for (const {p, w} of WI) { c.beginPath(); const dx = p[4] - p[0], dy = p[5] - p[1], l = Math.hypot(dx, dy), nx = -dy / l * w * .8, ny = dx / l * w * .8; c.moveTo(p[0] - nx, p[1] - ny); c.quadraticCurveTo(p[2] - nx * .7, p[3] - ny * .7, p[4], p[5]); c.quadraticCurveTo(p[2] + nx * .7, p[3] + ny * .7, p[0] + nx, p[1] + ny); c.fill(); } }
+};
+const M = {gips, himmel, kirsche, orange, tropfen, auge};
+/* ganzes Bild als Float32 (n x n x 3) */
+function bild(name, s, n) {
+  const m = M[name], q = new Float32Array(n * n * 3), o = [0, 0, 0]; let i = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { m.f((x + .5) / n, (y + .5) / n, s, o); const X = (x + .5) / n - .5, Y = (y + .5) / n - .5, v = s || name !== 'himmel' ? 1 - .22 * (X * X + Y * Y) : 1; q[i++] = cl(o[0] * v); q[i++] = cl(o[1] * v); q[i++] = cl(o[2] * v); }
+  if (m.nach && s >= 6) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', {willReadFrequently: true}); g.putImageData(alsBild(q, n), 0, 0); g.scale(n, n); m.nach(g, s); const d = g.getImageData(0, 0, n, n).data; for (let j = 0, k = 0; j < d.length; j += 4) { q[k++] = d[j] / 255; q[k++] = d[j + 1] / 255; q[k++] = d[j + 2] / 255; } }
+  return q;
+}
+function alsBild(q, n) { const I = new ImageData(n, n), d = I.data; for (let j = 0, k = 0; k < q.length; j += 4) { d[j] = q[k++] * 255 + .5; d[j + 1] = q[k++] * 255 + .5; d[j + 2] = q[k++] * 255 + .5; d[j + 3] = 255; } return I; }
+function maske(name, art, n) { const m = M[name], q = new Float32Array(n * n); let i = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = m.a((x + .5) / n, (y + .5) / n, art === 'bg' ? '' : art); q[i++] = art === 'bg' ? 1 - a : a; } return q; }
+return {M, bild, alsBild, maske, cl, mx, sm};
+})();
+</script>
+<script>
+/* Foto-Meister: Malwerkzeuge, Lektionen, Bewertung. Die Motive stehen in motive.js. */
+(() => {
+const $ = i => document.getElementById(i), {bild, alsBild, maske, cl} = Motive;
+const S = 800, H = 400, Z = 80; /* Leinwand, Zielbilder, Prüfzellen je Seite */
+
+/* ---------- Lektionen ----------
+   Schritt: art zonen (Flächen in wenigen Tönen), wisch (verwischen), malen, licht (scharfe Glanzlichter),
+   struktur (Strukturpinsel), haare. ziel = Stufe im Motiv, m = Schablone, n = Zahl der Farben. */
+const LEKTION = [
+  {id: 'gips', name: 'Licht und Schatten', was: 'Gipskugel', schritte: [
+    {art: 'zonen', ziel: 1, m: 'obj', n: 5, t: 'Die Tonwerte', s: 'Ein Foto besteht zuerst aus Hell und Dunkel. Male jedes Feld mit der Farbe, deren Nummer darin steht.', k: 'Das Licht kommt von oben links. Dort ist es am hellsten.'},
+    {art: 'wisch', ziel: 1, m: 'obj', t: 'Kanten verwischen', s: 'Eine Kugel hat keine Kanten. Fahre mit dem Wischer langsam über die Grenzen, bis alles weich ineinander läuft.', k: 'Wische entlang der Rundung, nicht quer.'},
+    {art: 'malen', ziel: 2, m: 'obj', n: 4, t: 'Kernschatten und Gegenlicht', s: 'Der dunkelste Streifen liegt nicht am Rand, sondern kurz davor. Der Tisch wirft unten rechts wieder etwas Licht zurück.', k: 'Dieses Gegenlicht macht die Kugel erst richtig rund.'},
+    {art: 'malen', ziel: 3, m: 'bg', n: 4, t: 'Der Schlagschatten', s: 'Male den Schatten auf den Tisch. Direkt an der Kugel ist er fast schwarz und scharf, weiter weg wird er heller und weich.', k: 'Ohne Schatten schwebt die Kugel.'},
+    {art: 'licht', ziel: 4, m: 'obj', n: 3, t: 'Das hellste Licht', s: 'Setze mit weichem Pinsel und wenig Druck das hellste Licht oben links. Taste dich langsam heran.', k: 'Gips ist matt. Darum bleibt das Licht weich.', weich: 1}]},
+  {id: 'himmel', name: 'Weiche Übergänge', was: 'Abend am See', schritte: [
+    {art: 'zonen', ziel: 1, n: 6, t: 'Himmel in Streifen', s: 'Lege den Himmel in breiten Streifen an: oben tiefes Blau, zum Horizont hin Orange. Das Wasser spiegelt alles umgekehrt.', k: 'Nimm einen großen Pinsel und male waagerecht.'},
+    {art: 'wisch', ziel: 1, t: 'Verlauf wischen', s: 'Nimm den Wischer ganz groß und ziehe ihn waagerecht über jede Grenze, bis du keine Streifen mehr siehst.', k: 'Große Flächen brauchen einen großen Wischer.'},
+    {art: 'malen', ziel: 2, n: 5, t: 'Die Sonne leuchtet', s: 'Licht leuchtet erst durch den Schein drumherum. Beginne außen mit Orange und werde zur Mitte immer heller.', k: 'Wenig Druck, viele Schichten.'},
+    {art: 'struktur', ziel: 3, t: 'Wolken', s: 'Der Strukturpinsel bringt Wolkenfasern ins Bild. Male in lockeren, waagerechten Zügen durch den Himmel.', k: 'Von unten werden die Wolken von der Sonne angestrahlt.'},
+    {art: 'malen', ziel: 4, m: 'berg', n: 6, t: 'Berge in der Luft', s: 'Je weiter weg ein Berg ist, desto heller und blasser wird er. Male die hinteren blass und die vorderen fast schwarz.', k: 'Maler nennen das Luftperspektive.'},
+    {art: 'struktur', ziel: 5, t: 'Glitzern auf dem Wasser', s: 'Fahre mit dem Strukturpinsel über den See. Kleine Wellen brechen das Spiegelbild, unter der Sonne glitzert es.', k: 'Wellen sind vorn groß und hinten winzig.'}]},
+  {id: 'kirsche', name: 'Glanz', was: 'Kirsche', schritte: [
+    {art: 'zonen', ziel: 1, m: 'obj', n: 5, t: 'Rot ist nicht gleich Rot', s: 'Male die Kirsche mit fünf Rottönen. Der Schatten ist kein Schwarz, sondern sehr dunkles Rot.', k: 'Schwarz macht Farben schmutzig.'},
+    {art: 'wisch', ziel: 1, m: 'obj', t: 'Glatt wie Haut', s: 'Verwische die Grenzen, bis die Kirsche ganz glatt ist. Je glatter die Fläche, desto echter wirkt nachher der Glanz.', k: 'Lieber oft und sanft als einmal fest.'},
+    {art: 'malen', ziel: 2, m: 'obj', n: 5, t: 'Tiefe und Leuchten', s: 'Mache die Schattenseite tiefer. Unten rechts leuchtet das Rot wieder auf, weil Licht vom Tisch zurückkommt.', k: 'Auch die Mulde oben ist dunkel.'},
+    {art: 'malen', ziel: 3, m: 'bg', n: 5, t: 'Farbiger Schatten', s: 'Der Schatten einer roten Kirsche ist rötlich. Unter ihr ist er am dunkelsten, nach außen läuft er weich aus.', k: 'Farbe färbt immer auf die Umgebung ab.'},
+    {art: 'malen', ziel: 4, n: 3, t: 'Der Stiel', s: 'Nimm einen kleinen Pinsel. Ziehe erst den Stiel in Dunkelgrün, dann die helle Kante auf der Lichtseite.', k: 'Zwei Töne reichen, damit etwas Dünnes rund aussieht.', fein: 1},
+    {art: 'licht', ziel: 5, m: 'obj', n: 3, t: 'Das Fenster im Glanz', s: 'Auf glänzenden Dingen spiegelt sich die Umgebung. Male das kleine Fenster oben links, hell und mit scharfen Kanten.', k: 'Scharfe Kante heißt glänzend, weiche Kante heißt matt.'}]},
+  {id: 'orange', name: 'Struktur', was: 'Orange', schritte: [
+    {art: 'zonen', ziel: 1, m: 'obj', n: 5, t: 'Die Grundform', s: 'Struktur kommt immer zuletzt. Male zuerst Licht und Schatten der Orange in fünf Tönen.', k: 'Im Schatten wird Orange zu Rotbraun.'},
+    {art: 'wisch', ziel: 1, m: 'obj', t: 'Rund wischen', s: 'Verwische die Grenzen zu einer glatten, runden Kugel.', k: 'Stimmt die Form nicht, rettet sie keine Struktur.'},
+    {art: 'malen', ziel: 3, m: 'obj', n: 5, t: 'Schattenseite', s: 'Vertiefe den Kernschatten und setze unten rechts das warme Gegenlicht.', k: 'Vergleiche immer wieder mit dem Vorbild.'},
+    {art: 'malen', ziel: 3, m: 'bg', n: 5, t: 'Schatten auf dem Tisch', s: 'Lege den Schlagschatten an. Ganz nah an der Orange schimmert ein wenig Orange auf dem Tisch.', k: 'Vorn scharf, hinten weich.'},
+    {art: 'struktur', ziel: 4, m: 'obj', t: 'Die Poren', s: 'Fahre mit dem Strukturpinsel über die ganze Schale. Jede Pore hat eine helle und eine dunkle Seite.', k: 'Am Rand sind die Poren gestaucht. Das zeigt die Rundung.'},
+    {art: 'licht', ziel: 5, m: 'obj', n: 4, t: 'Gebrochener Glanz', s: 'Tupfe das Licht oben links mit kleinem Pinsel. Es sitzt nur auf den Erhebungen, die Poren bleiben dunkler.', k: 'Tupfen statt streichen.', weich: 1}]},
+  {id: 'tropfen', name: 'Durchsichtiges', was: 'Wassertropfen', schritte: [
+    {art: 'zonen', ziel: 1, m: 'obj', n: 5, t: 'Verkehrtes Licht', s: 'Bei einem Tropfen ist es umgekehrt: Auf der Lichtseite ist er dunkel, gegenüber hell. Male die Felder nach Nummern.', k: 'Wasser bündelt das Licht wie eine Lupe.'},
+    {art: 'wisch', ziel: 1, m: 'obj', t: 'Klar wischen', s: 'Verwische die Grenzen, bis der Tropfen klar und glatt ist.', k: 'Ein einziger Fleck, und das Wasser wirkt trüb.'},
+    {art: 'malen', ziel: 2, m: 'bg', n: 5, t: 'Schatten mit Lichtfleck', s: 'Male den schmalen Schatten rechts unten. Mitten darin liegt ein heller Fleck, dort kommt das gebündelte Licht an.', k: 'Dieser Fleck verrät: Hier geht Licht hindurch.'},
+    {art: 'struktur', ziel: 3, m: 'obj', t: 'Das Blatt scheint durch', s: 'Fahre mit dem Strukturpinsel über den Tropfen. Die Blattadern erscheinen, aber größer und verschoben.', k: 'Durchsichtig heißt: Man malt, was dahinter liegt.'},
+    {art: 'malen', ziel: 4, m: 'obj', n: 6, t: 'Heller Bogen, dunkler Rand', s: 'Setze den hellen Bogen innen rechts unten und ziehe den Rand oben links dunkel nach.', k: 'Hell neben Dunkel lässt es strahlen.'},
+    {art: 'licht', ziel: 5, m: 'obj', n: 3, t: 'Das Glanzlicht', s: 'Zum Schluss das Fenster oben links, fast weiß und scharf. Dazu ein winziger Punkt daneben.', k: 'Mit diesem Strich wird es nass.'}]},
+  {id: 'auge', name: 'Feine Details', was: 'Auge', schritte: [
+    {art: 'zonen', ziel: 1, m: 'auge', n: 5, t: 'Das Weiße ist nicht weiß', s: 'Der Augapfel ist eine Kugel. Male ihn in zarten Grautönen, zu den Winkeln hin dunkler und innen links rosa.', k: 'Reines Weiß hebst du dir für den Glanz auf.'},
+    {art: 'zonen', ziel: 2, m: 'iris', n: 6, t: 'Iris und Pupille', s: 'Male die Pupille schwarz, darum einen warmen Ring, dann Blau. Ganz außen liegt ein dunkler Rand.', k: 'Unten ist die Iris heller, weil das Licht hindurchfällt.'},
+    {art: 'wisch', ziel: 2, m: 'iris', t: 'Ringe verwischen', s: 'Verwische die Ringe mit einem kleinen Wischer, immer im Kreis herum. Die Pupille darf scharf bleiben.', k: 'Kleiner Wischer, kleine Kreise.'},
+    {art: 'struktur', ziel: 3, m: 'iris', t: 'Die Fasern', s: 'Fahre mit dem Strukturpinsel über die Iris. Feine Fasern laufen von der Pupille nach außen wie Speichen.', k: 'Diese Fasern sind bei jedem Menschen anders.'},
+    {art: 'malen', ziel: 4, m: 'auge', n: 6, t: 'Schatten vom Lid', s: 'Das obere Lid wirft Schatten auf das Auge. Dunkle den oberen Rand ab, auch über der Iris.', k: 'Ohne diesen Schatten starrt das Auge.'},
+    {art: 'licht', ziel: 5, m: 'auge', n: 3, t: 'Der Lebensfunke', s: 'Setze das Fensterlicht oben links auf die Iris, scharf und fast weiß. Dazu den feuchten Glanz am unteren Lid.', k: 'Jetzt schaut es dich an.'},
+    {art: 'haare', ziel: 6, n: 1, t: 'Wimpern', s: 'Setze am Lid an und ziehe schnell und geschwungen nach außen. Der Strich wird von selbst spitz.', k: 'Nie alle gleich: mal kurz, mal lang, mal gekreuzt.'}]}
+];
+const WERK = {
+  pinsel: ['Pinsel', '<path d="M14 4l6 6-7.500 7.500-6-6ZM6.500 11.500C4 13 5 17 2.500 20c4 1.500 8.500.5 10-2.500"/>'],
+  wisch: ['Wischer', '<path d="M4 17c4-5 5 2 8-3s4 1 8-4M7 6l5-3 5 3-2 4H9Z"/>'],
+  fein: ['Feinpinsel', '<path d="M20 3L9 14M9 14l-2.500-.5C5 15 5 18 3.500 20.500 6 20 9 19.500 10 17.500Z"/>'],
+  struktur: ['Struktur', '<circle cx="6" cy="6" r="1.500"/><circle cx="13" cy="5" r="1"/><circle cx="19" cy="8" r="1.600"/><circle cx="9" cy="12" r="1.200"/><circle cx="16" cy="14" r="1.500"/><circle cx="5" cy="18" r="1"/><circle cx="12" cy="19" r="1.600"/><circle cx="20" cy="19" r="1"/>'],
+  haar: ['Haarstrich', '<path d="M4 20C6 12 9 7 14 3M10 20c1-6 3-10 7-14M16 20c.5-4 2-7 5-10"/>'],
+  radier: ['Radierer', '<path d="M9 20h11M5.500 16.500l-1.800-1.800a2 2 0 0 1 0-2.800l8.200-8.200a2 2 0 0 1 2.800 0l4.600 4.600a2 2 0 0 1 0 2.800L11 19.500a2 2 0 0 1-2.600 0ZM8.500 7.500l7 7"/>']
+};
+
+/* ---------- Leinwand ---------- */
+const cx = $('c').getContext('2d'), hx = $('hi').getContext('2d'), IM = cx.createImageData(S, S); for (let i = 3; i < IM.data.length; i += 4) IM.data[i] = 255;
+let P = new Float32Array(S * S * 3), LEER = null, MA = null, TX = null, COV = new Float32Array(S * S);
+function zeige(x0 = 0, y0 = 0, x1 = S, y1 = S) {
+  x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(S, Math.ceil(x1)); y1 = Math.min(S, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return; const d = IM.data;
+  for (let y = y0; y < y1; y++) { let k = (y * S + x0) * 3, j = (y * S + x0) * 4; for (let x = x0; x < x1; x++, j += 4) { const r = ((x * 7 + y * 13) % 16) / 16 - .47; d[j] = P[k++] * 255 + r; d[j + 1] = P[k++] * 255 + r; d[j + 2] = P[k++] * 255 + r; } }
+  cx.putImageData(IM, 0, 0, x0, y0, x1 - x0, y1 - y0);
+}
+const BA = new Float32Array(260 * 260 * 4), BB = new Float32Array(260 * 260 * 4);
+/* ein Tupfer; a = Stärke 0..1 */
+function tupf(w, x, y, r, a, c) {
+  const x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(S - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(S - 1, Math.ceil(y + r)); if (x1 < x0 || y1 < y0) return;
+  const rr = r * r, hart = w === 'fein' || w === 'haar';
+  if (w === 'wisch') { /* weichzeichnen, aber nur innerhalb der Schablone, damit die Kante scharf bleibt */
+    const b = Math.max(2, Math.min(24, r * .42 | 0)), X0 = Math.max(0, x0 - b), X1 = Math.min(S - 1, x1 + b), Y0 = Math.max(0, y0 - b), Y1 = Math.min(S - 1, y1 + b), W = X1 - X0 + 1, hh = Y1 - Y0 + 1;
+    for (let j = 0; j < hh; j++) { let s0 = 0, s1 = 0, s2 = 0, s3 = 0; const at = (i, v) => { const q = (Y0 + j) * S + X0 + i, m = (MA ? (MA[q] > .6 ? 1 : 0) : 1) * v; s0 += P[q * 3] * m; s1 += P[q * 3 + 1] * m; s2 += P[q * 3 + 2] * m; s3 += m; }; for (let i = 0; i < Math.min(b, W); i++) at(i, 1); for (let i = 0; i < W; i++) { if (i + b < W) at(i + b, 1); if (i - b - 1 >= 0) at(i - b - 1, -1); const k = (j * W + i) * 4; BA[k] = s0; BA[k + 1] = s1; BA[k + 2] = s2; BA[k + 3] = s3; } }
+    for (let i = x0 - X0; i <= x1 - X0; i++) { let s0 = 0, s1 = 0, s2 = 0, s3 = 0; const at = (j, v) => { const k = (j * W + i) * 4; s0 += BA[k] * v; s1 += BA[k + 1] * v; s2 += BA[k + 2] * v; s3 += BA[k + 3] * v; }; for (let j = 0; j < Math.min(b, hh); j++) at(j, 1); for (let j = 0; j < hh; j++) { if (j + b < hh) at(j + b, 1); if (j - b - 1 >= 0) at(j - b - 1, -1); const k = (j * W + i) * 4; BB[k] = s0; BB[k + 1] = s1; BB[k + 2] = s2; BB[k + 3] = s3; } }
+    for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) { const d = ((X - x) ** 2 + (Y - y) ** 2) / rr; if (d >= 1) continue; const q = Y * S + X, k = ((Y - Y0) * W + X - X0) * 4, n = BB[k + 3]; if (n < .5) continue; const t = Math.min(1, a * 1.6) * (1 - d) * (MA ? MA[q] : 1); for (let i = 0; i < 3; i++) P[q * 3 + i] += (BB[k + i] / n - P[q * 3 + i]) * t; }
+    return;
+  }
+  for (let Y = y0; Y <= y1; Y++) for (let X = x0; X <= x1; X++) {
+    const dx = X + .5 - x, dy = Y + .5 - y, d2 = dx * dx + dy * dy; let t; if (hart) { t = r - Math.sqrt(d2) + .5; if (t <= 0) continue; if (t > 1) t = 1; } else { if (d2 >= rr) continue; t = 1 - d2 / rr; t *= t; }
+    const q = Y * S + X, k = q * 3; t *= a * (MA ? MA[q] : 1); if (t <= 0) continue;
+    if (w === 'struktur') { if (!TX) return; const n = Math.min(1, COV[q] + t), e = n - COV[q]; COV[q] = n; P[k] = cl(P[k] + TX[k] * e); P[k + 1] = cl(P[k + 1] + TX[k + 1] * e); P[k + 2] = cl(P[k + 2] + TX[k + 2] * e); }
+    else if (w === 'radier') { P[k] += (LEER[k] - P[k]) * t; P[k + 1] += (LEER[k + 1] - P[k + 1]) * t; P[k + 2] += (LEER[k + 2] - P[k + 2]) * t; COV[q] *= 1 - t; }
+    else { P[k] += (c[0] - P[k]) * t; P[k + 1] += (c[1] - P[k + 1]) * t; P[k + 2] += (c[2] - P[k + 2]) * t; }
+  }
+}
+const DICHT = {pinsel: .16, wisch: .3, fein: .25, struktur: .25, haar: 0, radier: .2}, KRAFT = {pinsel: .3, wisch: .5, fein: .8, struktur: .4, haar: .95, radier: .35};
+/* Strich von Punkt zu Punkt; o.rest = Weg bis zum nächsten Tupfer */
+function strichAn(w, r, dr, c, p) { const o = {w, r, dr, c, p, weg: 0, rest: 0, box: [1e9, 1e9, -1e9, -1e9]}; einTupf(o, p); return o; }
+function einTupf(o, p) { let r = o.r; if (o.w === 'haar') { const l = 26 * o.r + 14; r = o.r * Math.max(0, 1 - o.weg / l) ** .8; if (r < .22) return; } tupf(o.w, p[0], p[1], r, KRAFT[o.w] * o.dr * (p[2] ?? 1), o.c); const b = o.box; b[0] = Math.min(b[0], p[0] - r); b[1] = Math.min(b[1], p[1] - r); b[2] = Math.max(b[2], p[0] + r); b[3] = Math.max(b[3], p[1] + r); }
+function strichZu(o, p) {
+  const a = o.p, l = Math.hypot(p[0] - a[0], p[1] - a[1]), st = Math.max(1, o.r * DICHT[o.w]); let t = st - o.rest; if (l < .01) return;
+  for (; t <= l; t += st) { const u = t / l; o.weg += st; einTupf(o, [a[0] + (p[0] - a[0]) * u, a[1] + (p[1] - a[1]) * u, (a[2] ?? 1) + ((p[2] ?? 1) - (a[2] ?? 1)) * u]); }
+  o.rest = l - (t - st); o.p = p;
+}
+const malBox = o => { const b = o.box; zeige(b[0] - 2, b[1] - 2, b[2] + 3, b[3] + 3); o.box = [1e9, 1e9, -1e9, -1e9]; };
+
+/* ---------- Stand, Speichern ---------- */
+const lies = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, merke = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let RANG = lies('fm-rang', {}), WERKE = lies('fm-werke', {}), laut = lies('fm-ton', true), LF = null; /* RANG[id]: 1 Geselle, 2 Meister */
+const zuKlein = (n, q) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q || $('c'), 0, 0, n, n); return c; };
+const sagt = t => { try { speechSynthesis.cancel(); if (!laut) return; const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); u.lang = 'de-DE'; u.voice = v.find(x => /anna|petra|helena|katja|google/i.test(x.name)) || v[0] || null; u.rate = .97; speechSynthesis.speak(u); } catch {} };
+let ac = null; const klang = l => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); l.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .55); }); } catch {} };
+
+/* ---------- Bewertung ---------- */
+/* Mittelwerte je Zelle */
+function zellen(q, n) { const b = n / Z, o = new Float32Array(Z * Z * 3); for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { let r = 0, g = 0, l = 0; for (let j = 0; j < b; j++) { let k = ((y * b + j) * n + x * b) * 3; for (let i = 0; i < b; i++) { r += q[k++]; g += q[k++]; l += q[k++]; } } const k = (y * Z + x) * 3, d = b * b; o[k] = r / d; o[k + 1] = g / d; o[k + 2] = l / d; } return o; }
+const fehl = (a, b, i) => Math.max(0, (Math.abs(a[i * 3] - b[i * 3]) + Math.abs(a[i * 3 + 1] - b[i * 3 + 1]) + Math.abs(a[i * 3 + 2] - b[i * 3 + 2])) / 3 - .015);
+const hell = (a, i) => a[i * 3] * .3 + a[i * 3 + 1] * .59 + a[i * 3 + 2] * .11;
+/* Rauheit: Knicke in der Helligkeit, daran erkennt man ungewischte Kanten */
+function rau(q, n, w) {
+  const G = 200, b = n / G, L = new Float32Array(G * G); let e = 0, c = 0;
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { let s = 0; for (let j = 0; j < b; j++) for (let i = 0; i < b; i++) { const k = ((y * b + j) * n + x * b + i) * 3; s += q[k] * .3 + q[k + 1] * .59 + q[k + 2] * .11; } L[y * G + x] = s / b / b; }
+  for (let y = 3; y < G - 3; y++) for (let x = 3; x < G - 3; x++) { if (w[(y * Z / G | 0) * Z + (x * Z / G | 0)] !== 2) continue; const k = y * G + x; e += Math.min(.2, Math.abs(2 * L[k] - L[k - 2] - L[k + 2])) + Math.min(.2, Math.abs(2 * L[k] - L[k - 2 * G] - L[k + 2 * G])); c++; }
+  return c ? e / c : 0;
+}
+/* helle bis dunkle Töne aus dem Zielbild wählen (k-Mittel) */
+function toene(t, w, n) {
+  const l = []; for (let i = 0; i < Z * Z; i++) if (w[i]) l.push([t[i * 3], t[i * 3 + 1], t[i * 3 + 2]]); const h = c => c[0] * .3 + c[1] * .59 + c[2] * .11; l.sort((a, b) => h(b) - h(a)); if (!l.length) return [[.5, .5, .5]];
+  let m = [...Array(n)].map((_, i) => l[Math.min(l.length - 1, (i + .5) / n * l.length | 0)].slice());
+  for (let r = 0; r < 14; r++) { const s = m.map(() => [0, 0, 0, 0]); for (const p of l) { const j = naechste(p, m); s[j][0] += p[0]; s[j][1] += p[1]; s[j][2] += p[2]; s[j][3]++; } m = m.map((c, j) => s[j][3] ? [s[j][0] / s[j][3], s[j][1] / s[j][3], s[j][2] / s[j][3]] : c); }
+  return m.sort((a, b) => h(b) - h(a));
+}
+const naechste = (p, m) => { let b = 0, d = 9; for (let j = 0; j < m.length; j++) { const e = (p[0] - m[j][0]) ** 2 + (p[1] - m[j][1]) ** 2 + (p[2] - m[j][2]) ** 2; if (e < d) { d = e; b = j; } } return b; };
+
+/* ---------- Lektion laufen lassen ---------- */
+let L = null; /* L: Lektion, i Schritt, st Schrittdaten, pr Prüfung? */
+const T400 = {}, MK = {};
+const ziel = (id, s) => T400[id + s] ??= bild(id, s, H), schablone = (id, m) => m ? MK[id + m] ??= maske(id, m === 'auge' ? 'obj' : m, S) : null;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+async function mitLade(f) { $('lade').classList.add('an'); await warte(40); try { return await f(); } finally { $('lade').classList.remove('an'); } }
+const seite = v => { document.body.dataset.v = v; if (v === 'mal') passe(); };
+
+async function los(id, weiter) {
+  await mitLade(async () => {
+    const D = LEKTION.find(l => l.id === id); for (const k in T400) if (!k.startsWith(id)) delete T400[k]; for (const k in MK) if (!k.startsWith(id)) delete MK[k];
+    LEER = bild(id, 0, S); L = {D, i: 0, pr: false, undo: []}; COV.fill(0); P.set(LEER); let i = 0;
+    if (weiter?.id === id) try { await ausBild(weiter.bild); i = weiter.i; } catch {}
+    if (weiter?.pr && i) { seite('mal'); const p = P.slice(); await pruefung(); P.set(p); for (let j = 0; j < S * S; j++) COV[j] = weiter.cov[(j / S / 10 | 0) * Z + (j % S / 10 | 0)] / 9; zeige(); wert(); return; }
+    seite('mal'); await schritt(i);
+  });
+}
+async function ausBild(u) { const m = new Image(); m.src = u; await m.decode(); const c = zuKlein(S, m), d = c.getContext('2d').getImageData(0, 0, S, S).data; for (let j = 0, k = 0; j < d.length; j += 4) { P[k++] = d[j] / 255; P[k++] = d[j + 1] / 255; P[k++] = d[j + 2] / 255; } }
+/* Prüfung zwischenspeichern: Bild und wo schon Struktur liegt */
+let sz = 0; const prSichern = () => { clearTimeout(sz); sz = 0; if (!L?.pr || document.body.dataset.v !== 'mal') return; let s = ''; for (let k = 0; k < Z * Z; k++) s += Math.min(9, COV[((k / Z | 0) * 10 + 5) * S + k % Z * 10 + 5] * 9.99 | 0); merke('fm-weiter', {id: L.D.id, i: L.i, pr: 1, cov: s, bild: $('c').toDataURL('image/jpeg', .93)}); };
+addEventListener('pagehide', prSichern); document.addEventListener('visibilitychange', () => { if (document.hidden) prSichern(); });
+function sichern() { if (L && !L.pr && L.i > 0) { merke('fm-weiter', {id: L.D.id, i: L.i, bild: (() => { const q = P; P = L.anfang ? vonBytes(L.anfang) : P; zeige(); const u = $('c').toDataURL('image/jpeg', .93); P = q; zeige(); return u; })()}); } }
+const alsBytes = () => { const b = new Uint8ClampedArray(P.length); for (let i = 0; i < b.length; i++) b[i] = P[i] * 255; return b; }, vonBytes = b => { const p = new Float32Array(b.length); for (let i = 0; i < p.length; i++) p[i] = b[i] / 255; return p; };
+
+async function schritt(i) {
+  const D = L.D, id = D.id, s = D.schritte[i]; L.i = i; L.pr = false;
+  const T = ziel(id, s.ziel), davor = ziel(id, i ? (D.schritte[i - 1].ziel === s.ziel && s.m === 'bg' ? s.ziel - 1 : D.schritte[i - 1].ziel) : 0);
+  MA = schablone(id, s.m); COV.fill(0); TX = null;
+  if (s.art === 'struktur') { const a = bild(id, s.ziel, S), b = bild(id, s.ziel - 1, S); TX = a; for (let k = 0; k < a.length; k++) a[k] -= b[k]; }
+  const st = L.st = {s, T, ziele: zellen(T, H)}, vor = zellen(davor, H), w = st.w = new Uint8Array(Z * Z), mz = new Float32Array(Z * Z); let summe = 0;
+  /* w: 1 = zählt, 2 = zählt und liegt ganz im Inneren */
+  for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { let m = 1; if (MA) { m = 0; for (let b = 0; b < 10; b += 3) for (let a = 0; a < 10; a += 3) m += MA[(y * 10 + b) * S + x * 10 + a] / 16; } mz[y * Z + x] = m; }
+  for (let k = 0; k < Z * Z; k++) { const m = mz[k], voll = m > .97, d = fehl(vor, st.ziele, k); if (s.art === 'zonen' || s.art === 'wisch') w[k] = m > .55 ? voll ? 2 : 1 : 0; else w[k] = m > .3 && (d > {struktur: .008, licht: s.weich ? .04 : .13}[s.art] || !(s.art in {struktur: 1, licht: 1}) && d > .03) ? 2 : 0; summe += w[k] ? 1 : 0; }
+  if (s.art === 'struktur') for (let k = 0; k < Z * Z; k++) if (!w[k] && mz[k] > .97 && (s.m || s.ziel === 5 && k >= Z * 50)) w[k] = 2;
+  if (id === 'auge' && s.ziel === 1) for (let k = 0; k < Z * Z; k++) { /* unter der Iris muss es nicht stimmen */ if (Math.hypot((k % Z + .5) / Z - .505, ((k / Z | 0) + .5) / Z - .474) < .138) w[k] = 0; }
+  st.farben = s.art === 'wisch' || s.art === 'struktur' ? [] : s.art === 'haare' ? [[.09, .055, .045]] : toene(st.ziele, w, s.n); if (s.art === 'licht') st.farben[0] = hellste(T, w);
+  if (s.art === 'zonen') { /* Ziel ist die Fläche in wenigen Tönen */ const z2 = st.ziele.slice(); for (let k = 0; k < Z * Z; k++) if (w[k]) { const c = st.farben[naechste([z2[k * 3], z2[k * 3 + 1], z2[k * 3 + 2]], st.farben)]; z2.set(c, k * 3); } st.ziele = z2; }
+  const jetzt = zellen(P, S); st.basis = new Float32Array(Z * Z); for (let k = 0; k < Z * Z; k++) if (w[k]) st.basis[k] = Math.max(fehl(jetzt, st.ziele, k), fehl(vor, st.ziele, k));
+  if (s.art === 'wisch') { st.r0 = rau(P, S, w); st.r1 = rau(T, H, w); }
+  st.werk = {zonen: 'pinsel', wisch: 'wisch', malen: s.fein ? 'fein' : 'pinsel', licht: s.weich ? 'pinsel' : 'fein', struktur: 'struktur', haare: 'haar'}[s.art];
+  st.r = {zonen: id === 'himmel' ? 42 : s.m === 'iris' ? 13 : id === 'auge' ? 20 : 26, wisch: id === 'himmel' ? 60 : s.m === 'iris' ? 13 : 34, malen: s.fein ? 5 : s.m === 'berg' ? 16 : id === 'auge' ? 16 : 24, licht: s.weich ? (id === 'orange' ? 12 : 26) : 5, struktur: id === 'himmel' ? 60 : id === 'auge' ? 24 : 40, haare: 3}[s.art];
+  st.dr = {zonen: .8, wisch: .7, malen: s.fein ? .8 : .5, licht: s.weich ? .35 : .8, struktur: .7, haare: .9}[s.art];
+  W = {w: st.werk, r: st.r, dr: st.dr, f: Math.min(st.farben.length - 1, 0), pip: null}; L.undo = []; L.anfang = alsBytes(); st.tipp = 0; st.best = 0;
+  $('titel').textContent = D.name; $('st').textContent = `${i + 1}. ${s.t}`; $('sa').textContent = s.s; $('merk').textContent = 'Merke: ' + s.k; $('text').scrollTop = 0;
+  $('vname').textContent = 'Ziel'; const v = s.art === 'zonen' ? flaechen(st, T) : T; $('vb').getContext('2d').putImageData(alsBild(v, H), 0, 0);
+  $('punkte').innerHTML = [...D.schritte, 0].map((_, k) => `<i class="${k < i ? 'f' : k === i ? 'd' : ''}"></i>`).join(''); $('punkte').setAttribute('aria-label', `Schritt ${i + 1} von ${D.schritte.length}, danach die Meisterprüfung`);
+  $('vor').hidden = false; $('weiter').textContent = 'Weiter'; $('neu').textContent = 'Schritt neu'; hilfen(); zeige(); knoepfe(); wert(); passe(); sichern(); sagt(`${s.t}. ${s.s}`);
+}
+function hellste(T, w) { let b = [0, 0, 0], m = 0; for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) if (w[(y / 5 | 0) * Z + (x / 5 | 0)]) { const k = (y * H + x) * 3, h = T[k] + T[k + 1] + T[k + 2]; if (h > m) { m = h; b = [T[k], T[k + 1], T[k + 2]]; } } return b; }
+/* Zielbild in Flächen: jeder Punkt bekommt den nächsten Ton */
+function flaechen(st, T) { const q = T.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) { const k = (y * H + x) * 3, m = MA ? MA[(y * 2 * S + x * 2)] : 1; if (m > .5) q.set(st.farben[naechste([T[k], T[k + 1], T[k + 2]], st.farben)], k); } return q; }
+/* Hilfslinien: Grenzen der Flächen und ihre Nummern */
+function hilfen() {
+  hx.clearRect(0, 0, H, H); const st = L.st; if (L.pr) return umriss(); if (st.s.art === 'haare' || !st.farben.length || L.ohne) return;
+  const n = 200, lb = new Int8Array(n * n).fill(-1); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = (y * 2 * H + x * 2) * 3; if ((MA ? MA[y * 4 * S + x * 4] : 1) > .5 && st.w[(y / 2.5 | 0) * Z + (x / 2.5 | 0)]) lb[y * n + x] = naechste([st.T[k], st.T[k + 1], st.T[k + 2]], st.farben); }
+  const I = hx.createImageData(H, H), d = I.data; for (let y = 1; y < H - 1; y++) for (let x = 1; x < H - 1; x++) { const q = lb[(y >> 1) * n + (x >> 1)], a = lb[(y >> 1) * n + (x + 1 >> 1)], b = lb[(y + 1 >> 1) * n + (x >> 1)]; if ((a !== q || b !== q) && (x + y) % 6 < 4) { const j = (y * H + x) * 4, h = (x + y) % 6 < 2 ? 255 : 0; d[j] = d[j + 1] = d[j + 2] = h; d[j + 3] = 130; } } hx.putImageData(I, 0, 0);
+  /* Nummer dorthin, wo die Fläche am dicksten ist */
+  const ab = new Int16Array(n * n); for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const k = y * n + x; ab[k] = lb[k] < 0 ? 0 : 1 + (lb[k - 1] === lb[k] ? ab[k - 1] : 0) && (lb[k - 1] === lb[k] && lb[k - n] === lb[k] ? Math.min(ab[k - 1], ab[k - n], ab[k - n - 1]) + 1 : 1); }
+  hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.font = '700 12px system-ui'; st.farben.forEach((c, f) => { let m = 3, b = -1; for (let k = 0; k < n * n; k++) if (lb[k] === f && ab[k] > m) { m = ab[k]; b = k; } if (b < 0) return; const X = (b % n - m / 2) * 2, Y = ((b / n | 0) - m / 2) * 2; hx.fillStyle = '#fffd'; hx.beginPath(); hx.arc(X, Y, 8.500, 0, 7); hx.fill(); hx.fillStyle = '#1d1e20'; hx.fillText(f + 1, X, Y + .5); });
+}
+function umriss() { const m = schablone(L.D.id, L.D.id === 'himmel' ? 'berg' : 'obj'), I = hx.createImageData(H, H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < H - 1; x++) { const a = m[y * 2 * S + x * 2] > .5; if (a !== m[y * 2 * S + x * 2 + 2] > .5 || a !== m[(y * 2 + 2) * S + x * 2] > .5) { const j = (y * H + x) * 4, h = (x + y) % 8 < 4 ? 255 : 30; I.data[j] = I.data[j + 1] = I.data[j + 2] = h; I.data[j + 3] = 120; } } hx.putImageData(I, 0, 0); }
+
+/* Wie gut stimmt es? 0..100 */
+function messen() {
+  const st = L.st, q = st.jetzt = zellen(P, S), s = st.s; let e = 0, b = 0; for (let k = 0; k < Z * Z; k++) if (st.w[k]) { e += fehl(q, st.ziele, k); b += st.basis[k]; } let v = 1 - e / (b || 1);
+  if (L.pr) { /* Gesamteindruck mal gelernte Schritte: grobe Flächen allein reichen nicht */
+    let m = 0; st.schwach = null; let tief = .8; for (const t of st.teile) { let x; if (t.s.art === 'struktur') { let a = 0, n = 0; for (let k = 0; k < Z * Z; k++) if (t.w[k]) { a += COV[((k / Z | 0) * 10 + 5) * S + k % Z * 10 + 5]; n++; } x = a / n / .85; } else { let a = 0; for (let k = 0; k < Z * Z; k++) if (t.w[k]) a += fehl(q, st.ziele, k); x = (1 - a / t.b) / (t.s.art === 'haare' ? .45 : .7); } x = cl(x); m += x / st.teile.length; if (x < tief) { tief = x; st.schwach = t.s; } }
+    return cl(v < .4 ? v * .5 : .2 + (v - .4) / .43 * .8) * (.45 + .55 * m) * 100; }
+  if (s.art === 'struktur') { let a = 0, n = 0; for (let y = 5; y < S; y += 10) for (let x = 5; x < S; x += 10) if (st.w[(y / 10 | 0) * Z + (x / 10 | 0)]) { a += COV[y * S + x]; n++; } return cl(a / n / .88) * 100; }
+  if (s.art === 'wisch') { const g = cl((st.r0 - rau(P, S, st.w)) / Math.max(.0004, st.r0 - st.r1 * 1.1)); /* Form muss erhalten bleiben */ let f = 0, n = 0; for (let k = 0; k < Z * Z; k++) if (st.w[k] === 2) { f += fehl(q, st.ziele, k); n++; } return cl(g / .8) * cl(1.35 - f / n / .09) * 100; }
+  return cl(v / (s.art === 'haare' ? .5 : s.art === 'licht' ? .75 : .87)) * 100;
+}
+const GUT = 65, RAT0 = {zonen: 'Such dir eine Farbe und fülle ihre Felder.', wisch: 'Wische über die Kanten.', malen: 'Male die markierten Felder. Zu kantig? Dann wische mit wenig Druck darüber.', licht: 'Taste dich mit wenig Druck heran.', struktur: 'Fahre über die ganze Fläche.', haare: 'Setze am Lid an und ziehe nach außen.'};
+function wert() {
+  if (L.pr && L.undo.length && !sz) sz = setTimeout(prSichern, 5000);
+  const v = L.st.wert = Math.round(messen()), ok = !L.pr && v >= GUT; $('proz').textContent = v + ' %'; $('bogen').setAttribute('stroke-dasharray', `${v * 1.445} 200`); $('bogen').setAttribute('stroke', v >= GUT ? '#74c48a' : '#f0b541');
+  $('weiter').disabled = !(L.pr ? v > 15 : ok || L.st.tipp > 3); $('rat').textContent = L.pr ? v < 15 ? 'Male das ganze Bild nach dem Vorbild.' : '' : v >= 88 ? 'Meisterhaft! Weiter gehts.' : ok ? 'Gut! Du kannst weiter oder es noch feiner machen.' : v < 8 ? RAT0[L.st.s.art] : 'Weiter so. Tippe auf Prüfen, wenn du Hilfe brauchst.';
+  if (ok && !L.st.best) { L.st.best = 1; klang([523, 659, 784]); }
+}
+/* Prüfen: zeigt, wo es zu hell (blau) oder zu dunkel (orange) ist, und gibt einen Rat */
+let hz = 0;
+function pruefen() {
+  const st = L.st, s = st.s, q = st.jetzt = zellen(P, S), I = new ImageData(Z, Z), G = [...Array(9)].map(() => [0, 0]); st.tipp++; wert(); let n = 0;
+  if (!L.pr && s.art === 'struktur') { for (let k = 0; k < Z * Z; k++) if (st.w[k] && COV[((k / Z | 0) * 10 + 5) * S + k % Z * 10 + 5] < .5) { I.data.set([255, 150, 40, 130], k * 4); n++; } $('rat').textContent = n ? 'In den orangen Feldern fehlt noch Struktur.' : 'Überall Struktur. Sehr gut!'; }
+  else if (!L.pr && s.art === 'wisch') { for (let y = 1; y < Z - 1; y++) for (let x = 1; x < Z - 1; x++) { const k = y * Z + x; if (st.w[k] !== 2) continue; const a = (q, u) => Math.abs(2 * hell(q, k) - hell(q, k - u) - hell(q, k + u)); if (Math.max(a(q, 1), a(q, Z)) > Math.max(a(st.ziele, 1), a(st.ziele, Z)) + .022) { I.data.set([255, 150, 40, 150], k * 4); n++; } } $('rat').textContent = n > 12 ? 'Orange zeigt, wo noch Kanten sind. Wische dort langsam darüber.' : st.wert < GUT ? 'Fast glatt. Nimm den Wischer größer und fahre noch einmal über alles.' : 'Schön weich!'; }
+  else {
+    for (let k = 0; k < Z * Z; k++) if (st.w[k]) { const e = hell(q, k) - hell(st.ziele, k), f = fehl(q, st.ziele, k); if (f < .045) continue; n++; const a = Math.min(190, 70 + f * 500); I.data.set(Math.abs(e) < .025 ? [220, 90, 220, a] : e > 0 ? [60, 140, 255, a] : [255, 150, 40, a], k * 4); const g = G[((k / Z | 0) / Z * 3 | 0) * 3 + (k % Z / Z * 3 | 0)]; g[0] += f; g[1] += e; }
+    const j = G.reduce((a, g, i) => g[0] > G[a][0] ? i : a, 0), ort = ['Oben links', 'Oben', 'Oben rechts', 'Links', 'In der Mitte', 'Rechts', 'Unten links', 'Unten', 'Unten rechts'][j];
+    if (n < 8) $('rat').textContent = 'Das stimmt überall. Stark!';
+    else { let a = [0, 0, 0], m = 0; for (let k = 0; k < Z * Z; k++) if (st.w[k] && ((k / Z | 0) / Z * 3 | 0) * 3 + (k % Z / Z * 3 | 0) === j && fehl(q, st.ziele, k) > .045) { for (let i = 0; i < 3; i++) a[i] += st.ziele[k * 3 + i]; m++; } const nr = st.farben.length > 1 ? ` Nimm Farbe ${naechste(a.map(v => v / m), st.farben) + 1}.` : ''; $('rat').textContent = `${ort} ist es noch ${Math.abs(G[j][1]) < G[j][0] * .25 ? 'der falsche Farbton' : G[j][1] > 0 ? 'zu hell' : 'zu dunkel'}.${s.art === 'haare' && !L.pr ? ' Da fehlen noch Wimpern.' : nr}`; }
+  }
+  if (L.pr && st.schwach) $('rat').textContent = `Am meisten fehlt noch: ${st.schwach.t}. ` + $('rat').textContent;
+  sagt($('rat').textContent); const c = document.createElement('canvas'); c.width = c.height = Z; c.getContext('2d').putImageData(I, 0, 0); hx.clearRect(0, 0, H, H); hx.imageSmoothingEnabled = false; hx.drawImage(c, 0, 0, H, H); clearTimeout(hz); hz = setTimeout(hilfen, 3200);
+}
+
+/* ---------- Meisterprüfung ---------- */
+async function pruefung() {
+  await mitLade(async () => {
+    const D = L.D, id = D.id, ende = Math.max(...D.schritte.map(s => s.ziel)), T = ziel(id, ende), Q = zellen(T, H), A = zellen(ziel(id, 0), H); L.pr = true; L.i = D.schritte.length; L.undo = []; COV.fill(0); P.set(LEER); localStorage.removeItem('fm-weiter');
+    const w = new Uint8Array(Z * Z), basis = new Float32Array(Z * Z); for (let k = 0; k < Z * Z; k++) { const d = fehl(A, Q, k); if (d > .03) { w[k] = 2; basis[k] = d; } }
+    const st = L.st = {s: {art: 'pr'}, T, ziele: Q, w, basis, farben: toene(Q, w, 11), tipp: 0};
+    st.farben = [hellste(T, w), ...st.farben];
+    st.teile = []; let vs = 0; for (const s of D.schritte) { if (s.art === 'wisch' || s.art === 'zonen' && id !== 'auge') { vs = s.ziel; continue; } const a = zellen(ziel(id, s.m === 'bg' ? s.ziel - 1 : vs === s.ziel ? s.ziel - 1 : vs), H), c = zellen(ziel(id, s.ziel), H), tw = new Uint8Array(Z * Z); let b = 0; for (let k = 0; k < Z * Z; k++) if (fehl(a, c, k) > (s.art === 'struktur' ? .008 : .03)) { tw[k] = 1; b += fehl(a, Q, k); } vs = s.ziel; if (b > 0) st.teile.push({s, w: tw, b}); }
+    /* Strukturen aller Schritte zusammen */
+    const mit = D.schritte.filter(s => s.art === 'struktur'); TX = null; if (mit.length) { TX = new Float32Array(S * S * 3); for (const s of mit) { const a = bild(id, s.ziel, S), b = bild(id, s.ziel - 1, S); for (let k = 0; k < a.length; k++) TX[k] += a[k] - b[k]; } }
+    L.schab = D.schritte[0].m ? [D.schritte[0].m, ...(id === 'auge' ? ['iris'] : ['bg']), null] : [null, 'berg']; L.sn = 0; MA = schablone(id, L.schab[0]); W = {w: 'pinsel', r: 26, dr: .7, f: 0, pip: null}; L.anfang = alsBytes();
+    $('titel').textContent = D.name; $('st').textContent = 'Meisterprüfung'; $('sa').textContent = 'Jetzt malst du alles allein: Flächen, Wischen, Schatten, Struktur, Glanz. Mit der Schablone schützt du, was sauber bleiben soll.'; $('merk').textContent = 'Tippe ins Vorbild, um dort eine Farbe aufzunehmen.'; $('text').scrollTop = 0;
+    $('vb').getContext('2d').putImageData(alsBild(T, H), 0, 0); $('vname').textContent = 'Vorbild'; $('punkte').innerHTML = [...D.schritte, 0].map((_, k) => `<i class="${k < D.schritte.length ? 'f' : 'd'}"></i>`).join(''); $('vor').hidden = true; $('weiter').textContent = 'Abgeben'; $('neu').textContent = 'Von vorn'; hilfen(); zeige(); knoepfe(); wert(); passe();
+    sagt('Meisterprüfung! ' + $('sa').textContent);
+  });
+}
+const SIEGEL = m => `<path d="${[...Array(24)].map((_, i) => { const r = i % 2 ? 40 : 48, a = i * Math.PI / 12; return (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }).join('')}Z" fill="${m === 2 ? '#f0b541' : m === 1 ? '#c9ced6' : '#4b4e54'}"/><circle cx="50" cy="50" r="31" fill="none" stroke="#0004" stroke-width="2"/><path d="${m ? 'M36 51l10 10 19-22' : 'M38 50h24'}" fill="none" stroke="#231a05" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+function abgeben() {
+  clearTimeout(sz); sz = 0; localStorage.removeItem('fm-weiter');
+  const v = Math.round(messen()), id = L.D.id, r = v >= 80 ? 2 : v >= 50 ? 1 : 0, alt = RANG[id] || 0; L.st.wert = v; zeige();
+  if (r >= alt || !WERKE[id]) { WERKE[id] = zuKlein(320).toDataURL('image/jpeg', .85); merke('fm-werke', WERKE); } RANG[id] = Math.max(alt, r); merke('fm-rang', RANG);
+  $('siegel').innerHTML = SIEGEL(r); $('siegel').classList.remove('zu'); void $('siegel').getBoundingClientRect(); $('siegel').classList.add('zu');
+  $('fh').textContent = r === 2 ? `Meister: ${L.D.name}` : r ? `Geselle: ${L.D.name}` : 'Noch nicht bestanden'; $('fp').textContent = `${v} von 100 Punkten. ` + (r === 2 ? 'Diese Technik sitzt. Du kannst sie jetzt auf jedes andere Motiv anwenden.' : r ? 'Das ist schon richtig gut. Ab 80 Punkten bist du Meister.' : 'Ab 50 Punkten bist du Geselle, ab 80 Meister. Übe die Schritte noch einmal, dann klappt es.');
+  $('paar').innerHTML = ''; const a = document.createElement('canvas'); a.width = a.height = H; a.getContext('2d').putImageData(alsBild(L.st.T, H), 0, 0); for (const [c, t] of [[a, 'Vorbild'], [zuKlein(600), 'Dein Bild']]) { const f = document.createElement('figure'), k = document.createElement('figcaption'); k.textContent = t; f.append(c, k); $('paar').append(f); }
+  const alle = LEKTION.every(l => RANG[l.id] === 2); $('heim').textContent = alle ? 'Zum Meisterbrief' : 'Zur Übersicht'; $('heim').dataset.brief = alle && r === 2 ? 1 : ''; klang(r === 2 ? [523, 659, 784, 1047, 1319] : r ? [523, 659, 784] : [392, 349]); seite('fertig'); sagt($('fh').textContent);
+}
+function brief() { $('galerie').innerHTML = LEKTION.map(l => `<img src="${WERKE[l.id] || ''}" alt="${l.was}">`).join(''); seite('brief'); klang([523, 659, 784, 1047]); }
+
+/* ---------- Bedienung ---------- */
+let W = {w: 'pinsel', r: 26, dr: .6, f: 0, pip: null};
+const farbe = () => W.pip || L.st.farben[W.f] || [.5, .5, .5], css = c => `rgb(${c.map(v => Math.round(cl(v) * 255)).join()})`;
+const rZu = v => 1.5 * 60 ** (v / 100), zuR = r => Math.log(r / 1.5) / Math.log(60) * 100;
+function knoepfe() {
+  const art = L.pr ? Object.keys(WERK).filter(k => k !== 'struktur' || TX).filter(k => k !== 'haar' || L.D.id === 'auge') : [...new Set([L.st.werk, 'pinsel', 'wisch', 'fein', 'radier'])].filter(k => !(k === 'pinsel' || k === 'fein') || L.st.farben.length || k === L.st.werk);
+  $('wz').innerHTML = art.map(k => `<button data-w="${k}" aria-pressed="${W.w === k}"><svg viewBox="0 0 24 24" aria-hidden="true">${WERK[k][1]}</svg>${WERK[k][0]}</button>`).join('') + '<button id="zurueck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4.500 12H15a5 5 0 0 1 0 10h-2"/></svg>Zurück</button>'; $('zurueck').disabled = !L.undo.length;
+  $('farben').innerHTML = L.st.farben.map((c, i) => `<button data-f="${i}" style="background:${css(c)};color:${c[0] * .3 + c[1] * .59 + c[2] * .11 > .5 ? '#1d1e20' : '#fff'}" aria-pressed="${!W.pip && W.f === i}" aria-label="Farbe ${i + 1}">${i + 1}</button>`).join('') + (W.pip ? `<button data-f="p" style="background:${css(W.pip)}" aria-pressed="true" aria-label="Aufgenommene Farbe"></button>` : '');
+  $('gr').value = zuR(W.r); $('dr').value = W.dr * 100; const n = {obj: 'Schablone: nur Motiv', auge: 'Schablone: nur Auge', bg: 'Schablone: nur Umgebung', iris: 'Schablone: nur Iris', berg: 'Schablone: nur Berge', null: 'Schablone: aus'}; $('schab').textContent = n[L.pr ? L.schab[L.sn] : L.st.s.m || null]; $('schab').hidden = !L.pr; $('farben').hidden = !L.st.farben.length && !W.pip; $('schab').setAttribute('aria-pressed', !!MA);
+}
+$('wz').onclick = e => { const b = e.target.closest('button'); if (!b || !L || spielt) return; if (b.id === 'zurueck') { const u = L.undo.pop(); if (u) { P = vonBytes(u.p); COV = u.c.slice(); zeige(); wert(); knoepfe(); } return; } const k = b.dataset.w; W.w = k; if (!L.pr && k === L.st.werk) { W.r = L.st.r; W.dr = L.st.dr; } else { W.r = {pinsel: 24, wisch: 30, fein: 5, struktur: 40, haar: 3, radier: 24}[k]; W.dr = {pinsel: .6, wisch: .7, fein: .8, struktur: .7, haar: .9, radier: .7}[k]; } knoepfe(); };
+$('farben').onclick = e => { const b = e.target.closest('button'); if (!b || spielt) return; if (b.dataset.f !== 'p') { W.f = +b.dataset.f; W.pip = null; } if (!['pinsel', 'fein', 'haar'].includes(W.w)) { W.w = L.pr || !['pinsel', 'fein', 'haar'].includes(L.st.werk) ? 'pinsel' : L.st.werk; } knoepfe(); };
+$('gr').oninput = () => { W.r = rZu(+$('gr').value); ring(400, 400); }; $('dr').oninput = () => W.dr = $('dr').value / 100;
+$('schab').onclick = () => { if (!L.pr) return; L.sn = (L.sn + 1) % L.schab.length; MA = schablone(L.D.id, L.schab[L.sn]); knoepfe(); };
+$('vorb').onpointerdown = e => { if (!L || spielt) return; const r = $('vb').getBoundingClientRect(), x = cl((e.clientX - r.left) / r.width, 0, .999) * H | 0, y = cl((e.clientY - r.top) / r.height, 0, .999) * H | 0, d = $('vb').getContext('2d').getImageData(Math.max(0, x - 1), Math.max(0, y - 1), 3, 3).data; let c = [0, 0, 0]; for (let i = 0; i < 36; i += 4) for (let k = 0; k < 3; k++) c[k] += d[i + k] / 9 / 255; W.pip = c; if (!['pinsel', 'fein', 'haar'].includes(W.w)) W.w = 'pinsel'; knoepfe(); };
+function ring(x, y) { const k = $('lw').clientWidth / S, r = $('ring').style; r.display = 'block'; r.left = x * k + 'px'; r.top = y * k + 'px'; r.width = r.height = Math.max(5, W.r * 2 * k) + 'px'; }
+function passe() { if (document.body.dataset.v !== 'mal') return; $('lw').style.width = $('lw').style.height = '50px'; const r = $('mitte').getBoundingClientRect(), a = Math.max(120, Math.min(r.width, r.height)) | 0; $('lw').style.width = $('lw').style.height = a + 'px'; }
+addEventListener('resize', passe);
+
+/* Stift geht vor Finger; liegt der erste Finger nur still da (Handballen), übernimmt der nächste */
+let Z1 = null, stiftzeit = -1e9;
+const wo = e => { const r = Z1.r, dr = e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== .5 ? cl(.25 + e.pressure * 1.3, .2, 1.4) : 1; return [(e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S, dr]; };
+/* offene Punkte malen, höchstens einmal je Bildschirmbild */
+const nach = z => { z.bild = 0; if (!z.offen.length) return; let p; for (p of z.offen) strichZu(z.o, p); z.offen = []; malBox(z.o); ring(p[0], p[1]); };
+const zurueck = () => { const u = L.undo.pop(); if (u) { P = vonBytes(u.p); COV = u.c.slice(); zeige(); } };
+$('lw').addEventListener('pointerdown', e => {
+  if (!L || spielt || e.button > 0) return; e.preventDefault(); const stift = e.pointerType === 'pen', t = performance.now(); if (stift) stiftzeit = t; else if (e.pointerType === 'touch' && t - stiftzeit < 5000) return;
+  if (Z1) { if (Z1.stift || !(stift || Z1.weit < 10)) return; Z1 = null; zurueck(); }
+  try { $('lw').setPointerCapture(e.pointerId); } catch {} if (hz) { clearTimeout(hz); hz = 0; hilfen(); }
+  L.undo.push({p: alsBytes(), c: COV.slice()}); if (L.undo.length > 6) L.undo.shift(); Z1 = {id: e.pointerId, stift, weit: 0, offen: [], r: $('c').getBoundingClientRect()}; const p = wo(e); Z1.o = strichAn(W.w, W.r, W.dr, farbe(), p); malBox(Z1.o); ring(p[0], p[1]);
+});
+$('lw').addEventListener('pointermove', e => {
+  if (e.pointerType === 'pen') stiftzeit = performance.now(); if (!Z1) { if (e.pointerType !== 'touch' && L && !spielt) { const r = $('c').getBoundingClientRect(); ring((e.clientX - r.left) / r.width * S, (e.clientY - r.top) / r.height * S); } return; } if (Z1.id !== e.pointerId) return;
+  const l = e.getCoalescedEvents?.() || []; let p; for (const q of l.length ? l : [e]) { p = wo(q); const v = Z1.alt || Z1.o.p; Z1.weit += Math.hypot(p[0] - v[0], p[1] - v[1]); Z1.alt = p; Z1.offen.push(p); } if (!Z1.bild) Z1.bild = requestAnimationFrame(() => Z1 && nach(Z1));
+});
+for (const n of ['pointerup', 'pointercancel']) $('lw').addEventListener(n, e => { if (!Z1 || Z1.id !== e.pointerId) return; const o = Z1; Z1 = null; cancelAnimationFrame(o.bild); nach(o); if (e.pointerType === 'touch') $('ring').style.display = 'none'; if (n === 'pointercancel' && o.weit < 10) zurueck(); wert(); knoepfe(); });
+$('lw').addEventListener('pointerleave', () => { if (!Z1) $('ring').style.display = 'none'; });
+
+/* ---------- Vormachen: der Meister malt den Schritt auf Probe ---------- */
+function vormachen(sp = L.st) {
+  const s = sp.s, l = [], G = 200;
+  /* waagerechte Züge über alle Punkte, für die ok gilt (Raster 4 x 4) */
+  const lauf = (f, r, w, dr, schritt, ok) => { const q = Math.max(1, Math.round(schritt / 4)); for (let y = q >> 1; y < G; y += q) { let a = -1; for (let x = 0; x <= G; x++) { const j = x < G && ok(x, y); if (j && a < 0) a = x; if (!j && a >= 0) { const e = Math.min(r * .3, (x - a) * 2 - .1); l.push({w, r, dr, f, p: [[a * 4 + e, y * 4 + 2], [x * 4 - e, y * 4 + 2]]}); a = -1; } } } };
+  const inW = (x, y) => sp.w[(y * Z / G | 0) * Z + (x * Z / G | 0)];
+  if (s.art === 'haare') { for (const {p} of Motive.M.auge.haare) { const q = []; for (let i = 0; i <= 10; i++) { const t = i / 10, a = 1 - t; q.push([(a * a * p[0] + 2 * a * t * p[2] + t * t * p[4]) * S, (a * a * p[1] + 2 * a * t * p[3] + t * t * p[5]) * S]); } l.push({w: 'haar', dr: .9, r: q[0][1] > q[10][1] ? 2.8 : 1.6, f: 0, p: q}); } return l; }
+  if (s.art === 'wisch' || s.art === 'struktur') { for (let n = 0; n < (s.art === 'wisch' ? 2 : 1); n++) lauf(0, sp.r, sp.werk, .85, sp.r * .8, inW); return l; }
+  const T = sp.T, nah = new Int8Array(G * G); for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const k = (y * 2 * H + x * 2) * 3; nah[y * G + x] = inW(x, y) ? naechste([T[k], T[k + 1], T[k + 2]], sp.farben) : -1; }
+  const fein = sp.werk === 'fein', r = fein ? 3.5 : s.art === 'zonen' ? 15 : 12; sp.farben.forEach((c, f) => lauf(f, r, sp.werk, .85, fein ? 4 : 8, (x, y) => nah[y * G + x] === f));
+  if (!fein && s.art !== 'zonen' && s.m !== 'berg') lauf(0, 16, 'wisch', .6, 12, inW);
+  return l;
+}
+let spielt = false;
+async function zeigVor() {
+  if (spielt) { spielt = false; return; } if (Z1) return; const p0 = alsBytes(), c0 = COV.slice(), l = vormachen(), je = Math.max(1, Math.ceil(l.length / 300)); spielt = true; $('vor').textContent = 'Stopp'; $('demo').textContent = 'Der Meister macht es vor'; $('demo').style.display = 'block'; for (const i of ['neu', 'pruef', 'weiter']) $(i).disabled = true;
+  const r0 = W.r; for (let i = 0; i < l.length && spielt; i++) { const s = l[i]; W.r = s.r; const o = strichAn(s.w, s.r, s.dr, L.st.farben[s.f], s.p[0]); for (const p of s.p.slice(1)) strichZu(o, p); malBox(o); const e = s.p[s.p.length - 1]; if (i % je === 0) { ring(e[0], e[1]); await new Promise(r => requestAnimationFrame(r)); } }
+  if (spielt) { $('demo').textContent = 'Jetzt du!'; $('ring').style.display = 'none'; await warte(1400); } W.r = r0; spielt = false; P = vonBytes(p0); COV = c0; zeige(); $('demo').style.display = 'none'; $('vor').textContent = 'Vormachen'; $('neu').disabled = $('pruef').disabled = false; wert(); knoepfe();
+}
+$('vor').onclick = zeigVor; $('pruef').onclick = pruefen;
+$('neu').onclick = () => { L.undo.push({p: alsBytes(), c: COV.slice()}); if (L.undo.length > 6) L.undo.shift(); P = vonBytes(L.anfang); COV.fill(0); zeige(); wert(); knoepfe(); };
+/* Feinschliff: beim Üben glättet der Meister das Ergebnis, damit der nächste Schritt auf sauberem Grund beginnt.
+   In der Meisterprüfung gibt es das nicht. */
+async function schliff() {
+  const s = L.st.s, letzter = L.i === L.D.schritte.length - 1, n = 14; if (s.art === 'zonen') return; const T = bild(L.D.id, s.ziel, S), m = letzter ? null : MA, a = P.slice();
+  $('demo').textContent = letzter ? 'Feinschliff: dein fertiges Übungsbild!' : 'Feinschliff vom Meister'; $('demo').style.display = 'block'; hx.clearRect(0, 0, H, H); spielt = true;
+  for (let f = 1; f <= n; f++) { const t = (letzter ? .85 : .7) * f / n; for (let i = 0, k = 0; i < S * S; i++, k += 3) { const w = m ? t * m[i] : t; if (w) { P[k] = a[k] + (T[k] - a[k]) * w; P[k + 1] = a[k + 1] + (T[k + 1] - a[k + 1]) * w; P[k + 2] = a[k + 2] + (T[k + 2] - a[k + 2]) * w; } } zeige(); await new Promise(r => requestAnimationFrame(r)); }
+  if (letzter) klang([523, 659, 784]); await warte(letzter ? 2600 : 500); $('demo').style.display = 'none'; spielt = false;
+}
+$('weiter').onclick = async () => { if (spielt) return; if (L.pr) return abgeben(); klang([659, 880]); await schliff(); if (L.i + 1 < L.D.schritte.length) await mitLade(() => schritt(L.i + 1)); else pruefung(); };
+$('raus').onclick = () => { spielt = false; prSichern(); uebersicht(); };
+$('nochmal').onclick = () => { seite('mal'); pruefung(); }; $('heim').onclick = () => $('heim').dataset.brief ? brief() : uebersicht(); $('bheim').onclick = uebersicht; $('zumbrief').onclick = brief;
+const tonbild = () => { $('ton').innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/>${laut ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('ton').setAttribute('aria-pressed', laut); };
+$('ton').onclick = () => { laut = !laut; merke('fm-ton', laut); tonbild(); if (laut && L) sagt($('sa').textContent); else try { speechSynthesis.cancel(); } catch {} };
+
+/* ---------- Übersicht ---------- */
+const BILDER = {};
+function uebersicht() {
+  try { speechSynthesis.cancel(); } catch {} seite('start'); const wt = lies('fm-weiter', null), dran = LEKTION.find(l => RANG[l.id] !== 2)?.id;
+  $('karten').innerHTML = LEKTION.map((l, i) => { const r = RANG[l.id], w = wt?.id === l.id; return `<button class="karte ${l.id === dran ? 'dran' : ''}" data-id="${l.id}"><span class="b">${r === 2 ? '<span class="rang m">Meister</span>' : r ? '<span class="rang g">Geselle</span>' : ''}</span><span class="x"><b>${i + 1}. ${l.name}</b><small>${l.was}, ${l.schritte.length} Schritte${w ? wt.pr ? ', weiter bei der Prüfung' : `, weiter bei Schritt ${wt.i + 1}` : ''}</small></span></button>`; }).join('');
+  $('zumbrief').hidden = !LEKTION.every(l => RANG[l.id] === 2);
+  (async () => { for (const l of LEKTION) { const b = document.querySelector(`[data-id=${l.id}] .b`); if (!b) return; if (!BILDER[l.id]) { await warte(15); const q = bild(l.id, 9, 360), c = document.createElement('canvas'); c.width = c.height = 360; c.getContext('2d').putImageData(alsBild(q, 360), 0, 0); BILDER[l.id] = c; } b.prepend(BILDER[l.id]); } })();
+}
+$('karten').onclick = e => { const b = e.target.closest('.karte'); if (b) { klang([523]); los(b.dataset.id, lies('fm-weiter', null)); } };
+addEventListener('touchmove', e => { if (e.cancelable && (e.touches.length > 1 || !e.target.closest?.('#start,#text,#fertig,#brief,input'))) e.preventDefault(); }, {passive: false});
+for (const n of ['gesturestart', 'dblclick', 'contextmenu']) addEventListener(n, e => e.preventDefault(), {passive: false});
+tonbild(); uebersicht();
+window.FM = {schliff, LEKTION, los, schritt, pruefung, vormachen, messen, wert, strichAn, strichZu, zeige, abgeben, set COV(c) { COV = c; }, get L() { return L; }, get W() { return W; }, get P() { return P; }, set MA(m) { MA = m; }, schablone};
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "name": "Foto-Meister",
+ "short_name": "Foto-Meister",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "standalone",
+ "background_color": "#27282b",
+ "theme_color": "#26272a",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
