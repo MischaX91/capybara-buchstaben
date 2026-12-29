@@ -22,7 +22,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weig
 .seite{position:fixed;inset:var(--so) 0 0;display:none}body[data-v=start] #start,body[data-v=mal] #mal,body[data-v=fertig] #fertig,body[data-v=brief] #brief{display:flex}
 /* Übersicht */
 #start{flex-direction:column;align-items:center;overflow-y:auto;padding:32px 20px 48px;touch-action:pan-y;-webkit-overflow-scrolling:touch}#start>*{width:min(100%,1040px);flex:none}
-#kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}#kopf p{color:var(--t2);max-width:34em;margin-top:8px;font-size:18px}
+#kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}#kopf .reihe button{flex:none;padding:0 18px}#hallo{display:inline-flex;align-items:center;gap:8px}#kopf p{color:var(--t2);max-width:34em;margin-top:8px;font-size:18px}
 #karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .karte{display:block;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--g2);transition:transform .15s}.karte:active{transform:scale(.985)}
 .karte .b{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--g3)}.karte canvas,.karte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -65,7 +65,7 @@ label.rg{display:block;font-size:13px;color:var(--t2)}input[type=range]{width:10
 </head>
 <body data-v="start">
 <section class="seite" id="start">
-  <div id="kopf"><div><h1>Foto-Meister</h1><p>Lerne malen, bis es aussieht wie ein Foto. Jede Technik übst du Schritt für Schritt, danach kommt die Meisterprüfung.</p></div><button id="zumbrief" hidden>Meisterbrief ansehen</button></div>
+  <div id="kopf"><div><h1>Foto-Meister</h1><p>Lerne malen, bis es aussieht wie ein Foto. Jede Technik übst du Schritt für Schritt, danach kommt die Meisterprüfung.</p></div><div class="reihe"><button id="hallo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>Anhören</button><button id="zumbrief" hidden>Meisterbrief ansehen</button></div></div>
   <div id="karten"></div>
 </section>
 <section class="seite" id="mal">
@@ -360,8 +360,23 @@ const malBox = o => { const b = o.box; zeige(b[0] - 2, b[1] - 2, b[2] + 3, b[3] 
 const lies = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, merke = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let RANG = lies('fm-rang', {}), WERKE = lies('fm-werke', {}), laut = lies('fm-ton', true), LF = null; /* RANG[id]: 1 Geselle, 2 Meister */
 const zuKlein = (n, q) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(q || $('c'), 0, 0, n, n); return c; };
-const sagt = t => { try { speechSynthesis.cancel(); if (!laut) return; const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); u.lang = 'de-DE'; u.voice = v.find(x => /anna|petra|helena|katja|google/i.test(x.name)) || v[0] || null; u.rate = .97; speechSynthesis.speak(u); } catch {} };
-let ac = null; const klang = l => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); l.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .55); }); } catch {} };
+/* Stimme: eigene Aufnahmen (stimme.json, Nummern wie im Vorlesetext), was fehlt, spricht der Computer */
+let AUFN = window.STIMME || null, spielend = [], dran = 0; const PUFFER = {};
+const holStimme = AUFN ? Promise.resolve() : fetch('stimme.json').then(r => r.ok ? r.json() : null).then(d => { AUFN = d; }).catch(() => {});
+const still = () => { dran++; for (const q of spielend) try { q.stop(); } catch {} spielend = []; try { speechSynthesis.cancel(); } catch {} };
+const puffer = n => PUFFER[n] ??= new Promise((ok, no) => { const p = tonAn().decodeAudioData(Uint8Array.from(atob(AUFN[n]), c => c.charCodeAt(0)).buffer, ok, no); p?.catch?.(no); });
+const computer = t => { try { const u = new SpeechSynthesisUtterance(t), v = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang)); u.lang = 'de-DE'; u.voice = v.find(x => /anna|petra|helena|katja|google/i.test(x.name)) || v[0] || null; u.rate = .97; speechSynthesis.speak(u); } catch {} };
+async function sagt(t, nr) {
+  still(); if (!laut) return; const ich = dran;
+  if (nr) { await Promise.race([holStimme, warte(4000)]); if (ich !== dran) return;
+    if (AUFN && nr.every(n => AUFN[n])) try {
+      const b = await Promise.all(nr.map(puffer)); if (ich !== dran) return; const a = tonAn(); if (a.state !== 'running') await Promise.race([a.resume(), warte(300)]); if (ich !== dran) return;
+      if (a.state === 'running') { let z = a.currentTime + .25; for (const x of b) { const q = a.createBufferSource(); q.buffer = x; q.connect(a.destination); q.start(z); z += x.duration + .04; spielend.push(q); } return; }
+    } catch {} }
+  if (ich === dran) computer(t);
+}
+let ac = null; const tonAn = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} } return ac; };
+const klang = l => { try { tonAn().resume(); l.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .55); }); } catch {} };
 
 /* ---------- Bewertung ---------- */
 /* Mittelwerte je Zelle */
@@ -430,8 +445,10 @@ async function schritt(i) {
   $('titel').textContent = D.name; $('st').textContent = `${i + 1}. ${s.t}`; $('sa').textContent = s.s; $('merk').textContent = 'Merke: ' + s.k; $('text').scrollTop = 0;
   $('vname').textContent = 'Ziel'; const v = s.art === 'zonen' ? flaechen(st, T) : T; $('vb').getContext('2d').putImageData(alsBild(v, H), 0, 0);
   $('punkte').innerHTML = [...D.schritte, 0].map((_, k) => `<i class="${k < i ? 'f' : k === i ? 'd' : ''}"></i>`).join(''); $('punkte').setAttribute('aria-label', `Schritt ${i + 1} von ${D.schritte.length}, danach die Meisterprüfung`);
-  $('vor').hidden = false; $('weiter').textContent = 'Weiter'; $('neu').textContent = 'Schritt neu'; hilfen(); zeige(); knoepfe(); wert(); passe(); sichern(); sagt(`${s.t}. ${s.s}`);
+  $('vor').hidden = false; $('weiter').textContent = 'Weiter'; $('neu').textContent = 'Schritt neu'; hilfen(); zeige(); knoepfe(); wert(); passe(); sichern(); ansage();
 }
+/* Nummern im Vorlesetext: 1 Begrüßung, 2 bis 37 Schritte, 38 Prüfung, 39 bis 41 Ergebnis, 42 Meisterbrief, 43 bis 73 Tipps */
+function ansage() { if (L.pr) return sagt('Meisterprüfung! ' + $('sa').textContent + ' ' + $('merk').textContent, [38]); const s = L.D.schritte[L.i]; sagt(`${s.t}. ${s.s} Merke: ${s.k}`, [2 + L.i + LEKTION.slice(0, LEKTION.indexOf(L.D)).reduce((a, l) => a + l.schritte.length, 0)]); }
 function hellste(T, w) { let b = [0, 0, 0], m = 0; for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) if (w[(y / 5 | 0) * Z + (x / 5 | 0)]) { const k = (y * H + x) * 3, h = T[k] + T[k + 1] + T[k + 2]; if (h > m) { m = h; b = [T[k], T[k + 1], T[k + 2]]; } } return b; }
 /* Zielbild in Flächen: jeder Punkt bekommt den nächsten Ton */
 function flaechen(st, T) { const q = T.slice(); for (let y = 0; y < H; y++) for (let x = 0; x < H; x++) { const k = (y * H + x) * 3, m = MA ? MA[(y * 2 * S + x * 2)] : 1; if (m > .5) q.set(st.farben[naechste([T[k], T[k + 1], T[k + 2]], st.farben)], k); } return q; }
@@ -463,6 +480,9 @@ function wert() {
   $('weiter').disabled = !(L.pr ? v > 15 : ok || L.st.tipp > 3); $('rat').textContent = L.pr ? v < 15 ? 'Male das ganze Bild nach dem Vorbild.' : '' : v >= 88 ? 'Meisterhaft! Weiter gehts.' : ok ? 'Gut! Du kannst weiter oder es noch feiner machen.' : v < 8 ? RAT0[L.st.s.art] : 'Weiter so. Tippe auf Prüfen, wenn du Hilfe brauchst.';
   if (ok && !L.st.best) { L.st.best = 1; klang([523, 659, 784]); }
 }
+const TIPP = ['In den orangen Feldern fehlt noch Struktur.', 'Überall Struktur. Sehr gut!', 'Orange zeigt, wo noch Kanten sind. Wische dort langsam darüber.', 'Fast glatt. Nimm den Wischer größer und fahre noch einmal über alles.', 'Schön weich!', 'Da fehlen noch Wimpern.', 'Das stimmt überall. Stark!', 'Oben links', 'Oben', 'Oben rechts', 'Links', 'In der Mitte', 'Rechts', 'Unten links', 'Unten', 'Unten rechts', 'ist es noch zu hell.', 'ist es noch zu dunkel.', 'ist es noch der falsche Farbton.', ...[...Array(12)].map((_, i) => `Nimm Farbe ${i + 1}.`)];
+/* Tipp in Aufnahme-Nummern zerlegen, längste Stücke zuerst */
+function tippNummern(t) { const o = []; while (t) { let b = -1; TIPP.forEach((x, i) => { if (t.startsWith(x) && (b < 0 || x.length > TIPP[b].length)) b = i; }); if (b < 0) return null; o.push(43 + b); t = t.slice(TIPP[b].length).trim(); } return o; }
 /* Prüfen: zeigt, wo es zu hell (blau) oder zu dunkel (orange) ist, und gibt einen Rat */
 let hz = 0;
 function pruefen() {
@@ -475,8 +495,9 @@ function pruefen() {
     if (n < 8) $('rat').textContent = 'Das stimmt überall. Stark!';
     else { let a = [0, 0, 0], m = 0; for (let k = 0; k < Z * Z; k++) if (st.w[k] && ((k / Z | 0) / Z * 3 | 0) * 3 + (k % Z / Z * 3 | 0) === j && fehl(q, st.ziele, k) > .045) { for (let i = 0; i < 3; i++) a[i] += st.ziele[k * 3 + i]; m++; } const nr = st.farben.length > 1 ? ` Nimm Farbe ${naechste(a.map(v => v / m), st.farben) + 1}.` : ''; $('rat').textContent = `${ort} ist es noch ${Math.abs(G[j][1]) < G[j][0] * .25 ? 'der falsche Farbton' : G[j][1] > 0 ? 'zu hell' : 'zu dunkel'}.${s.art === 'haare' && !L.pr ? ' Da fehlen noch Wimpern.' : nr}`; }
   }
+  const ti = tippNummern($('rat').textContent);
   if (L.pr && st.schwach) $('rat').textContent = `Am meisten fehlt noch: ${st.schwach.t}. ` + $('rat').textContent;
-  sagt($('rat').textContent); const c = document.createElement('canvas'); c.width = c.height = Z; c.getContext('2d').putImageData(I, 0, 0); hx.clearRect(0, 0, H, H); hx.imageSmoothingEnabled = false; hx.drawImage(c, 0, 0, H, H); clearTimeout(hz); hz = setTimeout(hilfen, 3200);
+  sagt($('rat').textContent, ti); const c = document.createElement('canvas'); c.width = c.height = Z; c.getContext('2d').putImageData(I, 0, 0); hx.clearRect(0, 0, H, H); hx.imageSmoothingEnabled = false; hx.drawImage(c, 0, 0, H, H); clearTimeout(hz); hz = setTimeout(hilfen, 3200);
 }
 
 /* ---------- Meisterprüfung ---------- */
@@ -492,7 +513,7 @@ async function pruefung() {
     L.schab = D.schritte[0].m ? [D.schritte[0].m, ...(id === 'auge' ? ['iris'] : ['bg']), null] : [null, 'berg']; L.sn = 0; MA = schablone(id, L.schab[0]); W = {w: 'pinsel', r: 26, dr: .7, f: 0, pip: null}; L.anfang = alsBytes();
     $('titel').textContent = D.name; $('st').textContent = 'Meisterprüfung'; $('sa').textContent = 'Jetzt malst du alles allein: Flächen, Wischen, Schatten, Struktur, Glanz. Mit der Schablone schützt du, was sauber bleiben soll.'; $('merk').textContent = 'Tippe ins Vorbild, um dort eine Farbe aufzunehmen.'; $('text').scrollTop = 0;
     $('vb').getContext('2d').putImageData(alsBild(T, H), 0, 0); $('vname').textContent = 'Vorbild'; $('punkte').innerHTML = [...D.schritte, 0].map((_, k) => `<i class="${k < D.schritte.length ? 'f' : 'd'}"></i>`).join(''); $('vor').hidden = true; $('weiter').textContent = 'Abgeben'; $('neu').textContent = 'Von vorn'; hilfen(); zeige(); knoepfe(); wert(); passe();
-    sagt('Meisterprüfung! ' + $('sa').textContent);
+    ansage();
   });
 }
 const SIEGEL = m => `<path d="${[...Array(24)].map((_, i) => { const r = i % 2 ? 40 : 48, a = i * Math.PI / 12; return (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1); }).join('')}Z" fill="${m === 2 ? '#f0b541' : m === 1 ? '#c9ced6' : '#4b4e54'}"/><circle cx="50" cy="50" r="31" fill="none" stroke="#0004" stroke-width="2"/><path d="${m ? 'M36 51l10 10 19-22' : 'M38 50h24'}" fill="none" stroke="#231a05" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -503,9 +524,9 @@ function abgeben() {
   $('siegel').innerHTML = SIEGEL(r); $('siegel').classList.remove('zu'); void $('siegel').getBoundingClientRect(); $('siegel').classList.add('zu');
   $('fh').textContent = r === 2 ? `Meister: ${L.D.name}` : r ? `Geselle: ${L.D.name}` : 'Noch nicht bestanden'; $('fp').textContent = `${v} von 100 Punkten. ` + (r === 2 ? 'Diese Technik sitzt. Du kannst sie jetzt auf jedes andere Motiv anwenden.' : r ? 'Das ist schon richtig gut. Ab 80 Punkten bist du Meister.' : 'Ab 50 Punkten bist du Geselle, ab 80 Meister. Übe die Schritte noch einmal, dann klappt es.');
   $('paar').innerHTML = ''; const a = document.createElement('canvas'); a.width = a.height = H; a.getContext('2d').putImageData(alsBild(L.st.T, H), 0, 0); for (const [c, t] of [[a, 'Vorbild'], [zuKlein(600), 'Dein Bild']]) { const f = document.createElement('figure'), k = document.createElement('figcaption'); k.textContent = t; f.append(c, k); $('paar').append(f); }
-  const alle = LEKTION.every(l => RANG[l.id] === 2); $('heim').textContent = alle ? 'Zum Meisterbrief' : 'Zur Übersicht'; $('heim').dataset.brief = alle && r === 2 ? 1 : ''; klang(r === 2 ? [523, 659, 784, 1047, 1319] : r ? [523, 659, 784] : [392, 349]); seite('fertig'); sagt($('fh').textContent);
+  const alle = LEKTION.every(l => RANG[l.id] === 2); $('heim').textContent = alle ? 'Zum Meisterbrief' : 'Zur Übersicht'; $('heim').dataset.brief = alle && r === 2 ? 1 : ''; klang(r === 2 ? [523, 659, 784, 1047, 1319] : r ? [523, 659, 784] : [392, 349]); seite('fertig'); sagt($('fh').textContent, [r === 2 ? 39 : r ? 40 : 41]);
 }
-function brief() { $('galerie').innerHTML = LEKTION.map(l => `<img src="${WERKE[l.id] || ''}" alt="${l.was}">`).join(''); seite('brief'); klang([523, 659, 784, 1047]); }
+function brief() { $('galerie').innerHTML = LEKTION.map(l => `<img src="${WERKE[l.id] || ''}" alt="${l.was}">`).join(''); seite('brief'); klang([523, 659, 784, 1047]); sagt('Herzlichen Glückwunsch! Du hast alle sechs Techniken gemeistert. Hier ist dein Meisterbrief!', [42]); }
 
 /* ---------- Bedienung ---------- */
 let W = {w: 'pinsel', r: 26, dr: .6, f: 0, pip: null};
@@ -577,13 +598,16 @@ async function schliff() {
 $('weiter').onclick = async () => { if (spielt) return; if (L.pr) return abgeben(); klang([659, 880]); await schliff(); if (L.i + 1 < L.D.schritte.length) await mitLade(() => schritt(L.i + 1)); else pruefung(); };
 $('raus').onclick = () => { spielt = false; prSichern(); uebersicht(); };
 $('nochmal').onclick = () => { seite('mal'); pruefung(); }; $('heim').onclick = () => $('heim').dataset.brief ? brief() : uebersicht(); $('bheim').onclick = uebersicht; $('zumbrief').onclick = brief;
+const hallo = () => { gegruesst = true; klang([523]); sagt('Willkommen beim Foto-Meister! Hier lernst du malen, bis es aussieht wie ein Foto. Such dir ein Bild aus.', [1]); }; let gegruesst = false;
+$('hallo').onclick = hallo; /* Ton darf erst nach dem ersten Tippen starten */
+$('start').addEventListener('click', e => { if (!gegruesst && !e.target.closest('button')) hallo(); });
 const tonbild = () => { $('ton').innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/>${laut ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('ton').setAttribute('aria-pressed', laut); };
-$('ton').onclick = () => { laut = !laut; merke('fm-ton', laut); tonbild(); if (laut && L) sagt($('sa').textContent); else try { speechSynthesis.cancel(); } catch {} };
+$('ton').onclick = () => { laut = !laut; merke('fm-ton', laut); tonbild(); if (laut && L) ansage(); else still(); };
 
 /* ---------- Übersicht ---------- */
 const BILDER = {};
 function uebersicht() {
-  try { speechSynthesis.cancel(); } catch {} seite('start'); const wt = lies('fm-weiter', null), dran = LEKTION.find(l => RANG[l.id] !== 2)?.id;
+  still(); seite('start'); const wt = lies('fm-weiter', null), dran = LEKTION.find(l => RANG[l.id] !== 2)?.id;
   $('karten').innerHTML = LEKTION.map((l, i) => { const r = RANG[l.id], w = wt?.id === l.id; return `<button class="karte ${l.id === dran ? 'dran' : ''}" data-id="${l.id}"><span class="b">${r === 2 ? '<span class="rang m">Meister</span>' : r ? '<span class="rang g">Geselle</span>' : ''}</span><span class="x"><b>${i + 1}. ${l.name}</b><small>${l.was}, ${l.schritte.length} Schritte${w ? wt.pr ? ', weiter bei der Prüfung' : `, weiter bei Schritt ${wt.i + 1}` : ''}</small></span></button>`; }).join('');
   $('zumbrief').hidden = !LEKTION.every(l => RANG[l.id] === 2);
   (async () => { for (const l of LEKTION) { const b = document.querySelector(`[data-id=${l.id}] .b`); if (!b) return; if (!BILDER[l.id]) { await warte(15); const q = bild(l.id, 9, 360), c = document.createElement('canvas'); c.width = c.height = 360; c.getContext('2d').putImageData(alsBild(q, 360), 0, 0); BILDER[l.id] = c; } b.prepend(BILDER[l.id]); } })();
@@ -592,7 +616,7 @@ $('karten').onclick = e => { const b = e.target.closest('.karte'); if (b) { klan
 addEventListener('touchmove', e => { if (e.cancelable && (e.touches.length > 1 || !e.target.closest?.('#start,#text,#fertig,#brief,input'))) e.preventDefault(); }, {passive: false});
 for (const n of ['gesturestart', 'dblclick', 'contextmenu']) addEventListener(n, e => e.preventDefault(), {passive: false});
 tonbild(); uebersicht();
-window.FM = {schliff, LEKTION, los, schritt, pruefung, vormachen, messen, wert, strichAn, strichZu, zeige, abgeben, set COV(c) { COV = c; }, get L() { return L; }, get W() { return W; }, get P() { return P; }, set MA(m) { MA = m; }, schablone};
+window.FM = {sagt, tippNummern, get spielend() { return spielend; }, schliff, LEKTION, los, schritt, pruefung, vormachen, messen, wert, strichAn, strichZu, zeige, abgeben, set COV(c) { COV = c; }, get L() { return L; }, get W() { return W; }, get P() { return P; }, set MA(m) { MA = m; }, schablone};
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});</script>
