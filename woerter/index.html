@@ -560,7 +560,7 @@ const SPASS = /eloquence|\b(oma|opa|grand(ma|pa)|großmutter|großvater|eddy|flo
 const GUT = /anna|helena|petra|marlene|katja|vicki|google|siri/i;
 const rang = v => (SPASS.test(v.name + v.voiceURI) ? -20 : 0) + (/premium|enhanced|erweitert|natural/i.test(v.name + v.voiceURI) ? 6 : 0) + (GUT.test(v.name) ? 4 : 0) + (/de[-_]DE/i.test(v.lang) ? 2 : 0);
 /* Eigene Aufnahmen: Nummer -> MP3 in Base64. In der App fest eingebaut, auf der Internetseite als stimme.json daneben */
-const VERSION = '1.4';
+const VERSION = '1.5';
 let clips = window.STIMME || {}, puffer = {}, spielt = [], sagnr = 0, holt = null, weg = '';
 const holeStimme = () => window.STIMME || clips[1] ? Promise.resolve() : holt ||= fetch('stimme.json').then(a => { if (!a.ok) throw Error(a.status); return a.json(); }).then(j => clips = j).catch(() => holt = null);
 holeStimme();
@@ -792,10 +792,10 @@ $('probe').onclick = async () => {
 };
 $('stand').textContent = 'Version ' + VERSION;
 /* Bonusspiel in 3D, läuft in einem eigenen Rahmen */
-$('zumsurf').innerHTML = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M2 52q11-8 22 0t22 0 22 0 20 0" fill="none" stroke="#bfeff2" stroke-width="5" stroke-linecap="round"/><path d="M6 40Q22 30 46 32L84 36Q88 42 82 45L30 48Q14 48 6 40Z" fill="#7cc24f"/><path d="M26 32l4-6 4 6 4-6 4 6" fill="#437a2b"/><circle cx="62" cy="32" r="6" fill="#7cc24f"/><circle cx="63" cy="31" r="2.500" fill="#222"/><ellipse cx="34" cy="20" rx="15" ry="10" fill="#b27a48"/><circle cx="48" cy="13" r="9" fill="#b27a48"/><circle cx="51" cy="11" r="1.800" fill="#33202a"/><circle cx="46" cy="3" r="3" fill="#ff8a1f"/></svg><span>Krokodil-Surfer</span>';
-const surfzu = () => { const r = $('surf'); if (!r) return false; r.remove(); $('zumsurf').focus(); return true; };
-$('zumsurf').onclick = () => { still(); const r = document.createElement('iframe'); r.id = 'surf'; r.title = 'Krokodil-Surfer'; r.src = 'surfen.html'; document.body.append(r); r.onload = () => r.contentWindow?.focus(); };
-addEventListener('message', e => { if (e.data === 'surf-zu') surfzu(); });
+$('zumsurf').innerHTML = '<svg viewBox="0 0 90 60" aria-hidden="true"><path d="M2 52q11-8 22 0t22 0 22 0 20 0" fill="none" stroke="#bfeff2" stroke-width="5" stroke-linecap="round"/><path d="M6 40Q22 30 46 32L84 36Q88 42 82 45L30 48Q14 48 6 40Z" fill="#7cc24f"/><path d="M26 32l4-6 4 6 4-6 4 6" fill="#437a2b"/><circle cx="62" cy="32" r="6" fill="#7cc24f"/><circle cx="63" cy="31" r="2.500" fill="#222"/><ellipse cx="34" cy="20" rx="15" ry="10" fill="#b27a48"/><circle cx="48" cy="13" r="9" fill="#b27a48"/><circle cx="51" cy="11" r="1.800" fill="#33202a"/><circle cx="46" cy="3" r="3" fill="#ff8a1f"/></svg><span>Kroko &amp; Capy</span>';
+const surfzu = () => { const r = $('surf'); if (!r) return false; still(); r.remove(); $('zumsurf').focus(); return true; };
+$('zumsurf').onclick = () => { still(); const r = document.createElement('iframe'); r.id = 'surf'; r.title = 'Kroko & Capy'; r.src = 'surfen.html'; document.body.append(r); r.onload = () => r.contentWindow?.focus(); };
+addEventListener('message', e => { if (e.data === 'surf-zu') surfzu(); else if (typeof e.data === 'string' && e.data.startsWith('surf-sag:') && SAETZE[e.data.slice(9)]) sag(e.data.slice(9)); });
 $('zumaqua').onclick = () => { piep(523, 0, .1); Aqua.zeigen(); };
 $('logo').innerHTML = capy(0, true); document.body.classList.toggle('stumm', stumm);
 $('ton').onclick = () => { stumm = !stumm; merken('stumm', stumm); document.body.classList.toggle('stumm', stumm); if (stumm) still(); else piep(660); };
