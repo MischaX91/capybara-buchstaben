@@ -1,5 +1,5 @@
-const C = 'capywoerter-6ec9fd56';
-const FILES = ['./', 'icon.png', 'manifest.webmanifest'];
+const C = 'capywoerter-67a9d0de';
+const FILES = ['./', 'icon.png', 'manifest.webmanifest', 'stimme.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).catch(() => caches.delete(C)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.has(C).then(ok => ok && caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('capywoerter-') && k !== C).map(k => caches.delete(k))))).then(() => self.clients.claim())));
 /* Mit Internet immer die neueste Fassung, sonst die gespeicherte */
