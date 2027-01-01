@@ -560,7 +560,7 @@ const SPASS = /eloquence|\b(oma|opa|grand(ma|pa)|großmutter|großvater|eddy|flo
 const GUT = /anna|helena|petra|marlene|katja|vicki|google|siri/i;
 const rang = v => (SPASS.test(v.name + v.voiceURI) ? -20 : 0) + (/premium|enhanced|erweitert|natural/i.test(v.name + v.voiceURI) ? 6 : 0) + (GUT.test(v.name) ? 4 : 0) + (/de[-_]DE/i.test(v.lang) ? 2 : 0);
 /* Eigene Aufnahmen: Nummer -> MP3 in Base64. In der App fest eingebaut, auf der Internetseite als stimme.json daneben */
-const VERSION = '1.5';
+const VERSION = '1.6';
 let clips = window.STIMME || {}, puffer = {}, spielt = [], sagnr = 0, holt = null, weg = '';
 const holeStimme = () => window.STIMME || clips[1] ? Promise.resolve() : holt ||= fetch('stimme.json').then(a => { if (!a.ok) throw Error(a.status); return a.json(); }).then(j => clips = j).catch(() => holt = null);
 holeStimme();
@@ -693,7 +693,7 @@ function tasten() {
   const reihe = s => [...s].map(c => `<button class="ta" data-c="${g(c)}">${g(c)}</button>`).join('');
   $('eingabe').innerHTML = `<div class="reihe">${reihe('qwertzuiopü')}</div><div class="reihe">${reihe('asdfghjklöä')}</div><div class="reihe"><button class="ta breit" data-c="gross" aria-pressed="${R.gross}" aria-label="Groß schreiben"><svg viewBox="0 0 24 24"><path d="M12 4l8 9h-4v7H8v-7H4Z"/></svg></button>${reihe('yxcvbnmß')}<button class="ta breit" data-c="weg" aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M8 5h13v14H8l-6-7ZM11 9l6 6M17 9l-6 6"/></svg></button></div>`;
 }
-const gesperrt = () => !R.w || R.da || R.zeigt;
+const gesperrt = () => R.raeuber || !R.w || R.da || R.zeigt;
 function karte(i) {
   const f = R.platz.indexOf(null); if (gesperrt() || f < 0 || R.stapel[i].weg) return;
   R.platz[f] = i; R.stapel[i].weg = true; R.marke = null; piep(440 + f * 30, 0, .07, 'sine'); zeichnen();
@@ -736,7 +736,13 @@ function pruefen() {
   R.marke = R.karten ? {falsch: new Set([...z].map((c, i) => c === R.stapel[R.platz[i]].c ? -1 : i).filter(i => i >= 0)), fehlt: new Set()} : vergleich(g, z);
   let t = R.w.tipp;
   if (g.toLowerCase() === z.toLowerCase()) t = g[0] !== z[0] ? 'Namenwörter beginnen mit einem großen Buchstaben.' : 'Nur der erste Buchstabe wird großgeschrieben.';
-  hinweis('Fast! ' + t); sag('Fast!', t); zeichnen(); void $('wort').offsetWidth; $('wort').classList.add('wackel');
+  const tipp = () => { hinweis('Fast! ' + t); sag('Fast!', t); zeichnen(); };
+  if (!Aqua.a.boese) tipp(); else {
+    /* Der Raubfisch kommt sofort, danach geht es mit demselben Wort und dem Tipp weiter */
+    R.raeuber = true; hinweis('Oh nein, das war falsch!'); zeichnen();
+    R.uhr = setTimeout(() => Aqua.zeigen(() => { R.raeuber = false; zeig('spiel'); tipp(); }), 1000);
+  }
+  void $('wort').offsetWidth; $('wort').classList.add('wackel');
 }
 /* Nach zwei Fehlern: Wort ansehen, merken, selbst schreiben */
 function vormachen() {
