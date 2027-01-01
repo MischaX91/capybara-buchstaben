@@ -16,19 +16,22 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #hud>div{background:#fffaf0;border-radius:24px;min-height:46px;padding:6px 14px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:22px;font-variant-numeric:tabular-nums}
 #hud svg{width:26px;height:26px}#herzen .leer{opacity:.2}#hud i{flex:1}
 .ic{pointer-events:auto;width:50px;height:50px;border-radius:50%;background:#fffaf0;box-shadow:0 4px 0 #d9b98a;display:grid;place-items:center;padding:0}.ic svg{fill:none;stroke:#4a2a14;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-#ruf{position:fixed;left:0;right:0;top:max(25%,205px);text-align:center;font-size:clamp(38px,10vw,80px);font-weight:700;color:#fff;-webkit-text-stroke:10px #c2410c;paint-order:stroke fill;pointer-events:none;opacity:0;z-index:1}#ruf.an{animation:ruf .9s ease-out}
+#ruf{position:fixed;left:0;right:0;top:max(25%,225px);text-align:center;font-size:clamp(38px,10vw,80px);font-weight:700;color:#fff;-webkit-text-stroke:10px #c2410c;paint-order:stroke fill;pointer-events:none;opacity:0;z-index:1}#ruf.an{animation:ruf .9s ease-out}
 @keyframes ruf{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
 #baeuche{position:fixed;top:68px;left:12px;right:12px;display:flex;gap:10px;justify-content:center;z-index:2;pointer-events:none}#baeuche>div{flex:1;max-width:300px;min-width:0;display:flex;align-items:center;gap:7px;background:#fffaf0;border-radius:18px;padding:4px 12px;font-size:16px}#baeuche svg{width:26px;height:22px;flex:none}#baeuche span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50%}#baeuche i{flex:1;min-width:36px;height:12px;border-radius:6px;background:#ead9b8;overflow:hidden}#baeuche b{display:block;height:100%;border-radius:6px;background:#4f9a3a;transition:width .3s}#baeuche .leer{background:#ffd9d0}#baeuche .leer b{background:#e0402c}
 #stall{display:flex;align-items:center;gap:12px;padding:12px}#stall img{display:block;width:min(46vw,230px);height:auto;border-radius:18px;margin-bottom:8px}#stall label{display:flex;align-items:center;gap:8px;justify-content:center}#stall input{width:0;flex:1;max-width:160px;font:inherit;font-size:20px;color:inherit;border:3px solid #ff8a1f;border-radius:14px;padding:4px 10px;background:#fff;text-align:center;user-select:text;-webkit-user-select:text}#stall .ic{flex:none}
-#aufgabe{position:fixed;top:110px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:12px;background:#fffaf0;border-radius:24px;box-shadow:0 5px 0 #d9b98a;padding:8px 18px;pointer-events:none;white-space:nowrap;text-align:center}#aufgabe.ok{background:#d9f2c4}#wasbild:empty{display:none}#wasbild svg{width:54px;height:54px;display:block}#was{font-size:16px}#stand{display:flex;justify-content:center;gap:5px;font-size:30px;line-height:1.1}#stand svg{width:36px;height:30px;display:block}#stand .leer{opacity:.25}#stand b{color:#b9a58c;min-width:20px}#stand .da{color:#2f7d2b}#stand .jetzt{color:#c2410c;border-bottom:4px solid #ff8a1f}
+#lehre:not([hidden])~#aufgabe{top:250px}#aufgabe{position:fixed;top:110px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:12px;background:#fffaf0;border-radius:24px;box-shadow:0 5px 0 #d9b98a;padding:8px 18px;pointer-events:none;white-space:nowrap;text-align:center}#aufgabe.ok{background:#d9f2c4}#wasbild:empty{display:none}#wasbild svg{width:54px;height:54px;display:block}#was{font-size:16px}#stand{display:flex;justify-content:center;gap:5px;font-size:30px;line-height:1.1}#stand svg{width:36px;height:30px;display:block}#stand .leer{opacity:.25}#stand b{color:#b9a58c;min-width:20px}#stand .da{color:#2f7d2b}#stand .jetzt{color:#c2410c;border-bottom:4px solid #ff8a1f}
+#tasten{position:fixed;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#tasten>div{display:flex;gap:8px}#tasten button{pointer-events:auto;touch-action:none;width:clamp(60px,15vw,92px);height:clamp(66px,15vw,92px);border-radius:22px;padding:4px 0;background:#fffaf0e0;box-shadow:0 5px 0 #d9b98a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(13px,3.1vw,17px)}#tasten svg{width:clamp(28px,7vw,40px);height:clamp(28px,7vw,40px);fill:none;stroke:#4a2a14;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#tasten .an{transform:translateY(4px)}#tasten .jetzt{background:#9dff4a;box-shadow:0 0 0 6px #fff,0 0 26px 10px #9dff4a;animation:tipp .45s infinite alternate}@keyframes tipp{to{transform:scale(1.13)}}
+#lehre{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:3;width:min(94vw,520px);background:#fffaf0;border-radius:26px;box-shadow:0 6px 0 #d9b98a;padding:10px 18px 12px;text-align:center}#lkopf{font-size:28px;font-weight:700;line-height:1.15}#ltext{font-size:20px;min-height:1.25em}#lehre.halt{background:#dcffb8}#lehre.halt #lkopf{font-size:38px;color:#2b7a1f}#lpunkte{display:flex;justify-content:center;gap:7px;margin-bottom:4px}#lpunkte i{width:13px;height:13px;border-radius:50%;background:#ead9b8}#lpunkte .da{background:#4f9a3a}#lpunkte .jetzt{background:#ff8a1f}#skip{position:absolute;right:0;top:calc(100% + 14px);min-height:44px;padding:0 16px;border-radius:22px;background:#fffaf0d0;font-size:15px}
+.ueb{min-height:56px;padding:0 30px;border-radius:28px;background:#fffaf0;box-shadow:0 5px 0 #d9b98a;font-size:20px}
 #tief{position:fixed;inset:0;background:radial-gradient(#2277a800 55%,#0c3f6377);opacity:0;transition:opacity .3s;pointer-events:none}#tief.an{opacity:1}
 .tafel{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:72px 16px 20px;text-align:center;overflow-y:auto}
 h1{margin:0;font-size:clamp(42px,11vw,84px);line-height:1;color:#fff;-webkit-text-stroke:10px #2f6b2b;paint-order:stroke fill}
-body:has(#tafel:not([hidden])) :is(#aufgabe,#baeuche,#ruf){visibility:hidden}.karte{background:#fffaf0;border-radius:30px;box-shadow:0 7px 0 #d9b98a;padding:16px 20px;max-width:560px}.karte p{margin:0;font-size:22px}.karte strong{display:block;font-size:46px;line-height:1.1}
+body:has(#tafel:not([hidden])) :is(#aufgabe,#baeuche,#ruf,#lehre,#tasten){visibility:hidden}.karte{background:#fffaf0;border-radius:30px;box-shadow:0 7px 0 #d9b98a;padding:16px 20px;max-width:560px}.karte p{margin:0;font-size:22px}.karte strong{display:block;font-size:46px;line-height:1.1}
 .griffe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:16px}.griffe svg{width:38px;height:38px;display:block;margin:0 auto 2px;fill:none;stroke:#d9650a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:flex;background:#fffaf0;border-radius:28px;box-shadow:0 5px 0 #d9b98a;padding:5px}.seg button{min-height:46px;padding:0 20px;border-radius:23px;background:none}.seg [aria-pressed=true]{background:#ff8a1f;color:#2f1605}
 .los{min-height:72px;padding:0 48px;border-radius:36px;background:#3f8f3a;color:#fff;box-shadow:0 7px 0 #2a6f2a;font-size:30px}.los:active{transform:translateY(5px)}
-@media(max-height:520px){#aufgabe{top:8px}#ruf{top:80px}#baeuche{top:62px;right:auto;width:190px;flex-direction:column}.griffe{grid-template-columns:repeat(4,minmax(0,1fr))}.tafel{gap:10px;padding-top:60px}h1{font-size:40px}.griffe svg{width:34px;height:34px}.los{min-height:54px;font-size:24px}}
+@media(max-height:520px){#aufgabe{top:8px}#lehre{top:8px;padding:6px 14px}#lehre #lkopf{font-size:22px!important}#ltext{font-size:16px}#skip{min-height:36px}#tasten button{height:58px;width:64px}#tasten svg{width:24px;height:24px}#ruf{top:80px}#baeuche{top:62px;right:auto;width:190px;flex-direction:column}.griffe{grid-template-columns:repeat(4,minmax(0,1fr))}.tafel{gap:10px;padding-top:60px}h1{font-size:40px}.griffe svg{width:34px;height:34px}.los{min-height:54px;font-size:24px}}
 @media(max-width:480px){#hud{gap:6px;left:8px;right:8px}#hud>div{font-size:18px;padding:6px 10px}#hud svg{width:21px;height:21px}.ic{width:46px;height:46px}}
 </style>
 </head>
@@ -38,12 +41,14 @@ body:has(#tafel:not([hidden])) :is(#aufgabe,#baeuche,#ruf){visibility:hidden}.ka
 <div id="ruf" aria-live="assertive"></div>
 <div id="hud"><button class="ic" id="zu" aria-label="Spiel verlassen"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4Z"/></svg></button><div id="herzen" role="img"></div><i></i><div id="obst" role="img"></div><div id="meter">0 m</div><button class="ic" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div id="baeuche"><div id="bauchk"><svg viewBox="0 0 40 34"><ellipse cx="17" cy="17" rx="14" ry="9" fill="#ff7f6b"/><path d="M28 17L39 8V26Z" fill="#ff7f6b"/><circle cx="10" cy="14" r="2" fill="#222"/></svg><span id="kname">Kroko</span><i><b></b></i></div><div id="bauchc"><svg viewBox="0 0 40 34"><path d="M3 10A17 17 0 0 0 37 10Z" fill="#3f9a3a"/><path d="M6 10A14 14 0 0 0 34 10Z" fill="#ff5a5a"/><circle cx="15" cy="15" r="1.500"/><circle cx="24" cy="15" r="1.500"/><circle cx="20" cy="20" r="1.500"/></svg><span>Capy</span><i><b></b></i></div></div>
+<div id="lehre" hidden><div id="lpunkte"></div><div id="lkopf"></div><div id="ltext" aria-live="polite"></div><button id="skip">Überspringen</button></div>
+<div id="tasten"><div><button data-t="links" aria-label="Nach links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-t="rechts" aria-label="Nach rechts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div><button data-t="beissen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l4-4h10l4 4-3 2-2-2-2 2-2-2-2 2-2-2-2 2ZM3 16l4 3h10l4-3-3-2-2 2-2-2-2 2-2-2-2 2-2-2Z"/></svg><span>Beißen</span></button><button data-t="runter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg><span id="twort">Ducken</span></button><button data-t="hoch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg><span>Springen</span></button></div></div>
 <div id="aufgabe"><div id="wasbild"></div><div><div id="was"></div><div id="stand"></div></div></div>
 <div class="tafel" id="tafel"><h1 id="titel">Kroko &amp; Capy</h1>
 <div class="karte" id="info"></div>
 <div class="karte" id="stall"><button class="ic" id="davor" aria-label="Voriges Krokodil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><img id="foto" alt="Dein Krokodil" width="340" height="200"><label>Name <input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></div><button class="ic" id="vor" aria-label="Nächstes Krokodil"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="seg" id="tempo" role="group" aria-label="Tempo"><button data-t="0">Gemütlich</button><button data-t="1">Wild</button></div>
-<button class="los" id="los">Los!</button></div>
+<button class="los" id="los">Los!</button><button class="ueb" id="lernen">Erst üben</button></div>
 <script>
 var THREE=(()=>{var pr=Object.defineProperty;var wl=Object.getOwnPropertyDescriptor;var Al=Object.getOwnPropertyNames;var Tl=Object.prototype.hasOwnProperty;var Cl=(i,t)=>{for(var e in t)pr(i,e,{get:t[e],enumerable:!0})},Rl=(i,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let s of Al(t))!Tl.call(i,s)&&s!==e&&pr(i,s,{get:()=>t[s],enumerable:!(n=wl(t,s))||n.enumerable});return i};var Il=i=>Rl(pr({},"__esModule",{value:!0}),i);var jm={};Cl(jm,{BoxGeometry:()=>zn,BufferAttribute:()=>_e,BufferGeometry:()=>le,CanvasTexture:()=>qs,CapsuleGeometry:()=>Ks,CircleGeometry:()=>Qs,Color:()=>Vt,ConeGeometry:()=>js,CylinderGeometry:()=>Hi,DirectionalLight:()=>cr,DoubleSide:()=>ze,Euler:()=>Le,ExtrudeGeometry:()=>tr,Fog:()=>Gs,Group:()=>xn,HemisphereLight:()=>ar,IcosahedronGeometry:()=>er,Matrix4:()=>ie,Mesh:()=>Ce,MeshBasicMaterial:()=>gi,MeshLambertMaterial:()=>sr,PerspectiveCamera:()=>ye,PlaneGeometry:()=>xi,Points:()=>Xs,PointsMaterial:()=>zi,Quaternion:()=>qe,RepeatWrapping:()=>Fi,SRGBColorSpace:()=>be,Scene:()=>Ws,Shape:()=>Gi,SphereGeometry:()=>nr,TorusGeometry:()=>ir,Vector3:()=>P,WebGLRenderer:()=>Hs,mergeGeometries:()=>Ml});/**
  * @license
@@ -4014,12 +4019,13 @@ function buchstabe(c) {
 
 /* ---------- Strecke: abwechselnd ein Hindernis und ein Platz für die Aufgabe ---------- */
 let S = null; const dinge = new T.Group(); szene.add(dinge);
-function weg(o) { dinge.remove(o.m); }
+function weg(o) { dinge.remove(o.m); if (o.feld) dinge.remove(o.feld); }
 function ding(art, d, m, x = 0, y = 0, mehr = {}) { m.position.set(x, y, 0); dinge.add(m); const o = {art, d, m, x, y, ...mehr}; S.ding.push(o); return o; }
 const bx = b => (b - 1) * BAHN;
 const obst = (d, b, y, gold) => ding('obst', d, netz(gold ? goldForm : obstForm), bx(b), y, {gold});
 const abstand = () => S.v * (tempo ? 1.4 : 1.95);
 function bauen() {
+  if (S.lern) return lernBauen();
   while (S.ende < S.d + 100) {
     S.nr++; const d = S.ende + abstand();
     if (S.nr % 2 === 0) { S.ding.push({art: 'platz', d, m: new T.Group()}, {art: 'platz', futter: 1, d: d + S.v * .95, m: new T.Group()}); S.ende = d; continue; }
@@ -4065,20 +4071,71 @@ function neueAufgabe() {
 const sprich = t => { if (!stumm && parent !== window) parent.postMessage('surf-sag:' + t, '*'); };
 const BABY = '<svg viewBox="0 0 40 34"><ellipse cx="17" cy="22" rx="14" ry="10" fill="#c48c58"/><circle cx="29" cy="13" r="9" fill="#c48c58"/><circle cx="24" cy="5" r="3" fill="#94602f"/><circle cx="31" cy="11" r="1.800" fill="#3a2010"/><ellipse cx="36" cy="15" rx="3.500" ry="4" fill="#94602f"/></svg>', FISCH = '<svg viewBox="0 0 40 34"><ellipse cx="17" cy="17" rx="14" ry="9" fill="#ff7f6b"/><path d="M28 17L39 8V26Z" fill="#ff7f6b"/><circle cx="10" cy="14" r="2" fill="#222"/></svg>';
 function aufgabeZeigen() {
+  $('aufgabe').hidden = false;
   const a = S.auf; $('was').textContent = {baby: 'Rettet 3 Babys', fisch: 'Findet 3 Beutefische', wort: 'Sammelt das Wort'}[a.art]; $('wasbild').innerHTML = a.bild ? `<svg viewBox="0 0 32 32">${a.bild}</svg>` : '';
   $('stand').innerHTML = a.art === 'wort' ? [...a.wort].map((c, i) => `<b class="${i < a.hat ? 'da' : i === a.hat ? 'jetzt' : ''}">${i < a.hat || !tempo ? c : '_'}</b>`).join('') : [0, 1, 2].map(i => `<span class="${i < a.hat ? '' : 'leer'}">${a.art === 'baby' ? BABY : FISCH}</span>`).join('');
 }
 function treffer() {
   const a = S.auf; a.hat++; aufgabeZeigen(); piep(660 + a.hat * 90, 0, .1, 'sine'); piep(990 + a.hat * 90, .1, .16, 'sine'); if (a.hat < a.ziel) return;
-  S.fertig++; S.auf = null; if (S.herz < 3) S.herz++; anzeige(); ruf(a.art === 'wort' ? a.wort + '!' : a.art === 'baby' ? 'Gerettet!' : 'Satt!'); if (a.art === 'wort') sprich(a.wort); [523, 659, 784, 1047].forEach((f, i) => piep(f, .25 + i * .1, .2)); $('aufgabe').classList.add('ok'); S.pauseA = 2.2;
+  if (S.lern) S.lern.fertig = 1; else S.fertig++; S.auf = null; if (S.herz < 3) S.herz++; anzeige(); ruf(a.art === 'wort' ? a.wort + '!' : a.art === 'baby' ? 'Gerettet!' : 'Satt!'); if (a.art === 'wort') sprich(a.wort); [523, 659, 784, 1047].forEach((f, i) => piep(f, .25 + i * .1, .2)); $('aufgabe').classList.add('ok'); S.pauseA = 2.2;
 }
+
+/* ---------- Timing: Wann ist der richtige Moment? n ist der Abstand zum Hindernis in Metern ---------- */
+function fenster(o, v = S.v) {
+  return {fels: [4.2 + v * .35, 4.2 + v * 1.35], steg: [.55 + v * .15, v * .65 - .55], bruecke: [.7 + v * .05, v * .86 - .5], kiste: [4.2, 5 + v * .7], sperre: [4.5, v * 1.18]}[o.art];
+}
+const GRUEN = new T.MeshBasicMaterial({color: '#37e05a', transparent: true, opacity: .5, depthWrite: false}), HELL = new T.MeshBasicMaterial({color: '#b8ff3c', transparent: true, opacity: .8, depthWrite: false}), FLAECHE = new T.PlaneGeometry(1, 1);
+const TASTE = {steg: 'hoch', bruecke: 'runter', sperre: 'runter', kiste: 'beissen'};
+/* Grünes Feld vor dem Hindernis. Ist das Capybara darauf, leuchtet der passende Knopf */
+function felder() {
+  let an = null, naechste = null;
+  for (const o of S.ding) {
+    if (!HINT[o.art]) continue; const n = o.d - S.d, [lo, hi] = fenster(o); if (n > 0 && (!naechste || n < naechste.n)) naechste = {o, n};
+    if (!o.feld && !o.feldlos && n < 60) { S.felder ||= {}; if (S.lern || !tempo && (S.felder[o.art] = (S.felder[o.art] || 0) + 1) <= 3) { o.feld = new T.Mesh(FLAECHE, GRUEN); o.feld.rotation.x = -PI / 2; o.feld.renderOrder = 1; dinge.add(o.feld); } else o.feldlos = 1; }
+    if (!o.feld) continue; const da = n > lo && n < hi && !o.ok && !o.aus && (o.art !== 'fels' || Math.abs(o.x - bx(S.sp)) < 1) && !(o.art === 'sperre' && S.tauch);
+    o.feld.scale.set(o.art === 'fels' ? 2.4 : 7.6, hi - lo, 1); o.feld.position.set(o.art === 'fels' ? o.x : 0, .07 + (S.ky < -2 ? -2.6 : 0), (lo + hi) / 2 - n); o.feld.material = da ? HELL : GRUEN; o.feld.visible = n > lo - 2; if (da) an = o;
+  }
+  const t = an ? an.art === 'fels' ? S.sp === 0 ? ['rechts'] : S.sp === 2 ? ['links'] : ['links', 'rechts'] : [TASTE[an.art]] : [];
+  for (const b of $('tasten').querySelectorAll('button')) b.classList.toggle('jetzt', t.includes(b.dataset.t)); const w = naechste?.o.art === 'sperre' && !S.tauch ? 'Tauchen' : 'Ducken'; if ($('twort').textContent !== w) $('twort').textContent = w;
+}
+
+/* ---------- Übungsrunde: erst mit Anhalten im richtigen Moment, dann allein. Herzen und Hunger ruhen ---------- */
+const maus = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const LEHRE = [
+  ['fels', 'Felsen: ausweichen', maus ? 'Drück Pfeil links oder rechts!' : 'Wisch zur Seite oder tippe auf einen Pfeil!'],
+  ['steg', 'Steg: springen', maus ? 'Drück den Pfeil nach oben!' : 'Wisch nach oben oder tippe auf Springen!'],
+  ['bruecke', 'Brücke: ducken', maus ? 'Drück den Pfeil nach unten!' : 'Wisch nach unten oder tippe auf Ducken!'],
+  ['kiste', 'Kisten: durchbeißen', maus ? 'Drück die Leertaste!' : 'Tippe auf Beißen!'],
+  ['sperre', 'Baumstämme: tauchen', maus ? 'Drück den Pfeil nach unten!' : 'Wisch nach unten oder tippe auf Tauchen!']];
+function lehre(kopf, t, stark) { $('lehre').hidden = false; $('lkopf').textContent = kopf; $('ltext').textContent = t; $('lehre').classList.toggle('halt', !!stark); $('lpunkte').innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<i class="${i < S.lern.i ? 'da' : i === S.lern.i ? 'jetzt' : ''}"></i>`).join(''); lies(t); }
+function lernBauen() {
+  const l = S.lern; if (l.o || l.warte > 0) return;
+  if (l.i === 5) { if (!S.auf && !l.fertig) { S.auf = {art: 'wort', hat: 0, ziel: 3, wort: 'Hut', bild: (SURFWORTE.find(w => w[0] === 'Hut') || [])[1]}; aufgabeZeigen(); lehre('Buchstaben sammeln', 'Schwimm zu den richtigen Buchstaben: erst H, dann u, dann t.'); } if (S.auf && l.zeit > 4.5 && !S.ding.some(o => o.auf && o.d > S.d)) fuellen(S.d + S.v * 3.4); return; }
+  const [art, kopf] = LEHRE[l.i], d = S.d + S.v * 2.4 + 8; let o;
+  if (art === 'fels') { o = ding('fels', d, netz(felsForm), bx(S.sp)); o.lernbahn = S.sp; }
+  else if (art === 'steg') o = ding('steg', d, netz(stegForm));
+  else if (art === 'bruecke') o = ding('bruecke', d, netz(brueckeForm));
+  else if (art === 'kiste') { const g = new T.Group(); for (const b of [-5, -2.5, 0, 2.5, 5]) { const k = netz(kisteForm); k.position.x = b; g.add(k); } o = ding('kiste', d, g); }
+  else o = ding('sperre', d, netz(sperreForm), 0, 0, {a: d - S.v * 1.2, e: d + 7 + S.v * 1.6});
+  o.sag = 1; l.o = o; l.frueh = false; lehre(kopf, l.allein ? 'Jetzt du allein! Warte auf das grüne Feld.' : 'Pass auf, gleich halten wir an.');
+}
+function lernSchritt(t) {
+  const l = S.lern; if (l.warte > 0) { l.warte -= t; return; } if (l.i === 5 && S.auf) { l.zeit = (l.zeit || 0) + t; if (l.zeit > 5) $('lehre').hidden = true; return; } const o = l.o; if (!o) return; const n = o.d - S.d, [lo, hi] = fenster(o);
+  if (!l.allein && !o.war && n < hi - (hi - lo) * .35 && !S.luft && (o.art !== 'fels' || Math.abs(o.x - S.x) < 1)) { o.war = 1; l.halt = true; lehre('Jetzt!', LEHRE[l.i][2], true); return; }
+  const vorbei = o.aus || (o.art === 'sperre' ? o.ok && !S.tauch : n < -2.5); if (!vorbei || S.ring || S.luft && o.fehl) return;
+  l.o = null; l.warte = 1.5;
+  if (o.fehl) { if (++l.pech > 1) { l.pech = 0; l.allein = false; } lehre(l.frueh ? 'Zu früh!' : 'Zu spät!', l.frueh ? 'Warte, bis ihr auf dem grünen Feld seid. Gleich noch einmal!' : 'Mach es schon, wenn das Feld hell leuchtet. Gleich noch einmal!'); l.warte = 3.4; }
+  else { l.pech = 0; [659, 880].forEach((f, i) => piep(f, i * .1, .15)); if (l.allein) { l.i++; l.allein = false; lehre('Super!', 'Das kannst du!'); } else { l.allein = true; lehre('Genau so!', 'Und jetzt ohne Anhalten.'); } l.warte = 2; }
+}
+function lernEnde(fertig) { merken('gelernt', true); laeuft = false; S.lern = null; $('lehre').hidden = true; $('titel').textContent = fertig ? 'Du kannst es!' : 'Kroko & Capy'; $('info').innerHTML = `<p>Jetzt geht es richtig los!<br>${'Achtet auf die Balken oben: Das Krokodil braucht Fische, Capy braucht Obst.'}</p>`; $('los').textContent = 'Los!'; $('tempo').hidden = $('stall').hidden = $('lernen').hidden = false; $('tafel').hidden = false; lies('Jetzt geht es richtig los! Das Krokodil braucht Fische, und Capy braucht Obst.'); }
+function lies(t) { if (stumm) return; if (parent !== window) parent.postMessage('surf-lies:' + t, '*'); else try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; speechSynthesis.speak(u); } catch {} }
 
 /* ---------- Spiel ---------- */
 let tempo = holen('tempo', 0), rekord = holen('rekord2', [[0, 0], [0, 0]]), laeuft = false, pause = false, vorbei = 0, kamU = 0;
 /* y: Capybara über Krokos Rücken, ky: Krokos Tiefe */
-function neu() {
-  if (S) S.ding.forEach(weg); S = {ding: [], d: 0, v: tempo ? 10.5 : 7, ende: 6, nr: 0, herz: 3, obst: 0, sp: 1, x: 0, y: 0, vy: 0, ky: 0, luft: false, duck: 0, beiss: 0, schnapp: 0, tauch: null, schutz: 0, ring: 0, rot: 0, hint: {}, fertig: 0, auf: null, pauseA: 0, kh: 1, ch: 1, warn: {}};
-  neueAufgabe(); $('aufgabe').classList.remove('ok'); bauen(); anzeige();
+function neu(lern) {
+  if (S) S.ding.forEach(weg); S = {ding: [], d: 0, v: tempo ? 10.5 : 7, ende: 6, nr: 0, herz: 3, obst: 0, sp: 1, x: 0, y: 0, vy: 0, ky: 0, luft: false, duck: 0, beiss: 0, schnapp: 0, tauch: null, schutz: 0, ring: 0, rot: 0, hint: {}, fertig: 0, auf: null, pauseA: 0, kh: 1, ch: 1, warn: {}, lern: lern ? {i: 0, allein: false, pech: 0, warte: 1} : null};
+  if (lern) { S.v = 7; } else neueAufgabe(); $('aufgabe').hidden = !!lern; $('lehre').hidden = !lern; $('baeuche').hidden = !!lern; $('aufgabe').classList.remove('ok'); bauen(); anzeige();
 }
 const HERZ = '<svg viewBox="0 0 24 22" class="@"><path d="M12 21C4 15 1 11 1 7A5.500 5.500 0 0 1 12 5A5.500 5.500 0 0 1 23 7C23 11 20 15 12 21Z" fill="#ff4d6d"/></svg>', OBST = '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="9" fill="#ff8a1f"/><path d="M12 6q4-6 9-3-4 6-9 3Z" fill="#4f9a3a"/></svg>';
 function anzeige() { $('herzen').innerHTML = [0, 1, 2].map(i => HERZ.replace('@', i < S.herz ? '' : 'leer')).join(''); $('herzen').setAttribute('aria-label', S.herz + ' Herzen'); $('obst').innerHTML = OBST + S.obst; $('obst').setAttribute('aria-label', S.obst + ' Orangen'); }
@@ -4086,6 +4143,12 @@ function ruf(t) { const r = $('ruf'); r.textContent = t; r.classList.remove('an'
 function abtauchen(o) { S.tauch = o; S.luft = false; S.vy = 0; S.duck = 0; S.ring = 0; platsch(); spritz(S.x, .1, 24); $('tief').classList.add('an'); }
 function tu(was) {
   if (!laeuft || pause) return;
+  if (S.lern?.o) { /* Übung: erst im richtigen Moment, und zu frühes Drücken merken */
+    const l = S.lern, art = l.o.art, gut = art === 'fels' ? was === 'links' || was === 'rechts' : was === TASTE[art];
+    if (l.halt) { if (!gut || was === 'links' && S.sp === 0 || was === 'rechts' && S.sp === 2) return piep(180, 0, .1, 'sine'); l.halt = false; $('lehre').classList.remove('halt'); }
+    else if (!l.allein && (gut || art === 'fels')) { if (!l.o.war) return piep(180, 0, .1, 'sine'); }
+    else if (gut && l.o.d - S.d > fenster(l.o)[1]) l.frueh = true;
+  }
   if (was === 'links' || was === 'rechts') { const n = S.sp + (was === 'links' ? -1 : 1); if (n < 0 || n > 2) return; S.sp = n; piep(300, 0, .12, 'sine', 420); return; }
   if (was === 'beissen') { S.beiss = .75; S.schnapp = .4; piep(200, 0, .05, 'square', 120, .08); piep(120, .07, .07, 'square', 70, .08); return; }
   if (was === 'hoch') { if (S.tauch || S.ring || S.luft) return; S.luft = true; S.vy = 10; S.duck = 0; piep(330, 0, .2, 'triangle', 780); return; }
@@ -4094,19 +4157,19 @@ function tu(was) {
 }
 /* Angestoßen: Das Capybara plumpst hinten herunter, treibt kurz im Schwimmreif und klettert wieder auf Kroko */
 function autsch(t) {
-  if (S.schutz > 0) return; S.herz--; anzeige(); S.schutz = 3; ruf(t); piep(180, 0, .25, 'square', 80); platsch(); spritz(S.x, .1, 34, 1.1); S.rot = 1; if (!S.tauch) S.ring = .01; S.luft = false; S.vy = 0; S.duck = 0; try { navigator.vibrate?.(120); } catch {}
+  if (S.schutz > 0) return; if (S.lern) { if (S.lern.o) S.lern.o.fehl = 1; } else S.herz--; anzeige(); S.schutz = S.lern ? 2 : 3; ruf(t); piep(180, 0, .25, 'square', 80); platsch(); spritz(S.x, .1, 34, 1.1); S.rot = 1; if (!S.tauch) S.ring = .01; S.luft = false; S.vy = 0; S.duck = 0; try { navigator.vibrate?.(120); } catch {}
   if (S.herz <= 0) { laeuft = false; vorbei = 1.4; }
 }
 const HINT = {fels: 'Ausweichen!', steg: 'Springen!', kiste: 'Tippen: Beißen!', sperre: 'Tauchen!', bruecke: 'Ducken!'};
 function schritt(t) {
-  const s = S; s.v = Math.min(tempo ? 16 : 10.5, s.v + t * (tempo ? .07 : .03)); s.d += s.v * t; bauen(); for (const k of ['schutz', 'duck', 'beiss', 'schnapp']) s[k] = Math.max(0, s[k] - t);
+  const s = S; if (s.lern) { lernSchritt(t); if (s.lern.halt) return; } else s.v = Math.min(tempo ? 16 : 10.5, s.v + t * (tempo ? .07 : .03)); s.d += s.v * t; bauen(); for (const k of ['schutz', 'duck', 'beiss', 'schnapp']) s[k] = Math.max(0, s[k] - t);
   /* Hunger: Kroko braucht Beute, Capy Obst. Leerer Bauch kostet ein Herz */
-  if (!s.pauseA) for (const [k, dauer, wer] of [['kh', tempo ? 38 : 50, name()], ['ch', tempo ? 48 : 62, 'Capy']]) {
+  if (!s.pauseA && !s.lern) for (const [k, dauer, wer] of [['kh', tempo ? 38 : 50, name()], ['ch', tempo ? 48 : 62, 'Capy']]) {
     s[k] -= t / dauer; if (s[k] < .28 && !s.warn[k]) { s.warn[k] = 1; ruf(wer + ' hat Hunger!'); piep(200, 0, .18, 'sine', 140); piep(190, .22, .22, 'sine', 120); } if (s[k] > .4) s.warn[k] = 0;
     if (s[k] <= 0) { s[k] = .5; s.herz--; anzeige(); ruf(wer + ' ist schlapp!'); piep(260, 0, .5, 'sine', 90); if (s.herz <= 0) { laeuft = false; vorbei = 1.4; return; } }
   }
   s.x += Math.max(-t * 11, Math.min(t * 11, (bx(s.sp) - s.x) * Math.min(1, t * 9)));
-  if (s.pauseA && (s.pauseA -= t) <= 0) { s.pauseA = 0; $('aufgabe').classList.remove('ok'); mitfahrer.forEach(m => m.visible = false); neueAufgabe(); }
+  if (s.pauseA && (s.pauseA -= t) <= 0) { s.pauseA = 0; if (s.lern) return lernEnde(true); $('aufgabe').classList.remove('ok'); mitfahrer.forEach(m => m.visible = false); neueAufgabe(); }
   s.ky += ((s.tauch && s.d < s.tauch.e - s.v * .35 ? -3.7 : 0) - s.ky) * Math.min(1, t * 7); if (s.tauch && s.d >= s.tauch.e - s.v * .35 && s.ky > -.5) { s.tauch = null; $('tief').classList.remove('an'); platsch(); spritz(s.x, .1, 24); }
   if (s.ring) { if ((s.ring += t) > 1.5) { s.ring = 0; s.luft = true; s.y = 0; s.vy = 6; piep(440, 0, .18, 'triangle', 880); } }
   else if (s.luft) { s.vy -= 25 * t; s.y += s.vy * t; if (s.vy < 0 && s.y <= 0) { s.y = 0; s.luft = false; piep(150, 0, .07, 'sine', 90); } }
@@ -4142,6 +4205,7 @@ function zeichnen(t) {
     if (o.art === 'truhe') o.m.rotation.y = Math.sin(uhr * 2) * .4; if (o.art === 'obst') o.m.rotation.y = uhr * 3; else if (o.auf) { o.da = Math.min(1, (o.da || 0) + t * 3); o.m.scale.setScalar(o.da * (o.art === 'fisch' ? 2 : 1)); o.m.visible = o.auf === s.auf; if (o.art === 'buchstabe') o.m.position.y = o.y + Math.sin(uhr * 4 + o.x) * .1; if (o.art === 'fisch') { o.m.position.y = o.y + .25 + Math.abs(Math.sin(uhr * 3)) * .9; o.m.rotation.x = Math.cos(uhr * 3) * .5; } if (o.art === 'baby') o.m.children[1].position.y = .1 + Math.abs(Math.sin(uhr * 7)) * .2; }
     else if (o.m.children[0] && o.art !== 'kiste') { o.m.children[0].visible = n > 2; o.m.children[0].position.x = s.x; }
   }
+  if (laeuft) felder();
   splitter = splitter.filter(m => { const u = m.userData; if ((u.t -= t) <= 0) { szene.remove(m); return false; } u.v[1] -= 22 * t; m.position.x += u.v[0] * t; m.position.y += u.v[1] * t; m.position.z += (u.v[2] + s.v * .5) * t; m.rotation.x += t * 9; m.rotation.z += t * 7; return true; });
   for (const m of ufer) { let n = m.userData.d - s.d; if (n < -14) { m.userData.d += 127.6; neuesUfer(m, Math.random() < .5); n += 127.6; } m.position.z = -n; }
   for (const m of tiefe) { const u = m.userData; let n = u.d - s.d; if (n < -10) { u.d += 117; n += 117; m.position.x = zufall(-6.5, 6.5); } m.position.z = -n; if (u.f) m.rotation.y = Math.sin(uhr * 4 + u.d) * .25; }
@@ -4178,7 +4242,7 @@ addEventListener('resize', groesse); groesse();
 
 /* ---------- Tafeln und Steuerung ---------- */
 const PF = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-function startinfo() { $('titel').textContent = 'Kroko & Capy'; $('info').innerHTML = `<div class="griffe"><div>${PF('M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5')}Seitlich wischen: lenken</div><div>${PF('M12 21V3M6 9l6-6 6 6')}Hoch wischen: Capy springt</div><div>${PF('M12 3v18M6 15l6 6 6-6')}Runter wischen: ducken und tauchen</div><div>${PF('M12 21a6 6 0 0 0 6-6v-4M12 21c-3 0-5-2-7-6l2-1 2 2V6a1.500 1.500 0 0 1 3 0v6M12 11a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0M6 5a5 5 0 0 1 9 0')}Tippen: Krokodil beißt Kisten kaputt</div></div>`; $('los').textContent = 'Los!'; tempoZeigen();
+function startinfo() { $('titel').textContent = 'Kroko & Capy'; $('info').innerHTML = `<div class="griffe"><div>${PF('M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5')}Seitlich wischen: lenken</div><div>${PF('M12 21V3M6 9l6-6 6 6')}Hoch wischen: Capy springt</div><div>${PF('M12 3v18M6 15l6 6 6-6')}Runter wischen: ducken und tauchen</div><div>${PF('M12 21a6 6 0 0 0 6-6v-4M12 21c-3 0-5-2-7-6l2-1 2 2V6a1.500 1.500 0 0 1 3 0v6M12 11a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0M6 5a5 5 0 0 1 9 0')}Tippen: Krokodil beißt Kisten kaputt</div></div>`; $('los').textContent = 'Los!'; $('lernen').hidden = false; tempoZeigen();
   /* Am Computer: Tasten statt Wischen */
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) ['Pfeile links und rechts: lenken', 'Pfeil hoch: Capy springt', 'Pfeil runter: ducken und tauchen', 'Leertaste: Krokodil beißt Kisten kaputt'].forEach((t, i) => $('info').querySelectorAll('.griffe > div')[i].lastChild.textContent = t); }
 /* Krokodil aussuchen und benennen */
@@ -4192,13 +4256,14 @@ function waehlen(n) { wahlnr = (n + KROKOS.length) % KROKOS.length; merken('krok
 $('vor').onclick = () => { waehlen(wahlnr + 1); piep(523); }; $('davor').onclick = () => { waehlen(wahlnr - 1); piep(440); };
 $('name').oninput = () => { namen[wahlnr] = $('name').value.slice(0, 12); merken('namen', namen); $('kname').textContent = name(); }; $('name').onblur = () => { $('name').value = name(); scrollTo(0, 0); }; $('name').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') $('name').blur(); };
 function tempoZeigen() { for (const b of $('tempo').children) b.setAttribute('aria-pressed', +b.dataset.t === tempo); }
-function los() { if (pause) { pause = false; $('tafel').hidden = true; letzte = performance.now(); return; } $('name').blur(); neu(); $('tafel').hidden = true; $('tempo').hidden = $('stall').hidden = false; laeuft = true; ruf('Los!'); [392, 523, 659].forEach((f, i) => piep(f, i * .1, .16)); }
+function los(lern) { if (pause) { pause = false; $('tafel').hidden = true; letzte = performance.now(); return; } $('name').blur(); lern = lern === true || !holen('gelernt', false); neu(lern); $('tafel').hidden = true; $('tempo').hidden = $('stall').hidden = $('lernen').hidden = false; laeuft = true; ruf(lern ? 'Übung' : 'Los!'); [392, 523, 659].forEach((f, i) => piep(f, i * .1, .16)); }
 function ende() {
   const m = Math.floor(S.d), q = rekord[tempo], best = S.fertig > q[0] || S.fertig === q[0] && m > q[1]; if (best) { rekord[tempo] = [S.fertig, m]; merken('rekord2', rekord); [523, 659, 784, 1047].forEach((f, i) => piep(f, i * .12, .22)); }
-  const wort = n => n === 1 ? '1 Aufgabe' : n + ' Aufgaben'; $('titel').textContent = best ? 'Neuer Rekord!' : 'Gutes Team!'; $('info').innerHTML = `<p><strong>${wort(S.fertig)}</strong>geschafft auf ${m} Metern<br>${S.obst} ${S.obst === 1 ? 'Orange' : 'Orangen'} gesammelt<br>Rekord: ${wort(rekord[tempo][0])}</p>`; $('los').textContent = 'Nochmal!'; $('tempo').hidden = $('stall').hidden = false; $('tafel').hidden = false;
+  const wort = n => n === 1 ? '1 Aufgabe' : n + ' Aufgaben'; $('titel').textContent = best ? 'Neuer Rekord!' : 'Gutes Team!'; $('info').innerHTML = `<p><strong>${wort(S.fertig)}</strong>geschafft auf ${m} Metern<br>${S.obst} ${S.obst === 1 ? 'Orange' : 'Orangen'} gesammelt<br>Rekord: ${wort(rekord[tempo][0])}</p>`; $('los').textContent = 'Nochmal!'; $('tempo').hidden = $('stall').hidden = $('lernen').hidden = false; $('tafel').hidden = false;
 }
-$('los').onclick = los; $('tempo').onclick = e => { const b = e.target.closest('button'); if (b) { tempo = +b.dataset.t; merken('tempo', tempo); tempoZeigen(); piep(523); } };
-const anhalten = () => { if (!laeuft || pause) return; pause = true; $('titel').textContent = 'Pause'; $('info').innerHTML = '<p>Das Capybara ruht sich aus.</p>'; $('los').textContent = 'Weiter'; $('tempo').hidden = $('stall').hidden = true; $('tafel').hidden = false; };
+$('los').onclick = () => los(); $('lernen').onclick = () => los(true); $('skip').onclick = () => lernEnde(false);
+for (const b of $('tasten').querySelectorAll('button')) { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('an'); setTimeout(() => b.classList.remove('an'), 140); tu(b.dataset.t); }); b.addEventListener('click', e => { if (e.detail === 0) tu(b.dataset.t); }); } $('tempo').onclick = e => { const b = e.target.closest('button'); if (b) { tempo = +b.dataset.t; merken('tempo', tempo); tempoZeigen(); piep(523); } };
+const anhalten = () => { if (!laeuft || pause) return; pause = true; $('titel').textContent = 'Pause'; $('info').innerHTML = '<p>Das Capybara ruht sich aus.</p>'; $('los').textContent = 'Weiter'; $('tempo').hidden = $('stall').hidden = $('lernen').hidden = true; $('tafel').hidden = false; };
 $('pause').onclick = anhalten; document.addEventListener('visibilitychange', () => { if (document.hidden) anhalten(); });
 $('zu').onclick = () => { if (parent !== window) parent.postMessage('surf-zu', '*'); else location.href = './'; };
 let w = null; const c = $('bild');
@@ -4210,7 +4275,7 @@ addEventListener('keydown', e => { const k = {ArrowLeft: 'links', a: 'links', Ar
 for (const e of ['touchend', 'click']) document.addEventListener(e, () => { if (!stumm) try { ton(); } catch {} }, {capture: true, passive: true});
 startinfo(); fotos(); waehlen(wahlnr); neu(); requestAnimationFrame(bildlauf);
 /* für Tests */
-window.Surf = {get S() { return S; }, tu, schritt, zeichnen, los, get laeuft() { return laeuft; }, BAHN};
+window.Surf = {get S() { return S; }, tu, felder, schritt, zeichnen, los, get laeuft() { return laeuft; }, BAHN};
 }
 </script>
 </body>
