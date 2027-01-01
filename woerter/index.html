@@ -560,7 +560,7 @@ const SPASS = /eloquence|\b(oma|opa|grand(ma|pa)|großmutter|großvater|eddy|flo
 const GUT = /anna|helena|petra|marlene|katja|vicki|google|siri/i;
 const rang = v => (SPASS.test(v.name + v.voiceURI) ? -20 : 0) + (/premium|enhanced|erweitert|natural/i.test(v.name + v.voiceURI) ? 6 : 0) + (GUT.test(v.name) ? 4 : 0) + (/de[-_]DE/i.test(v.lang) ? 2 : 0);
 /* Eigene Aufnahmen: Nummer -> MP3 in Base64. In der App fest eingebaut, auf der Internetseite als stimme.json daneben */
-const VERSION = '1.7';
+const VERSION = '1.8';
 let clips = window.STIMME || {}, puffer = {}, spielt = [], sagnr = 0, holt = null, weg = '';
 const holeStimme = () => window.STIMME || clips[1] ? Promise.resolve() : holt ||= fetch('stimme.json').then(a => { if (!a.ok) throw Error(a.status); return a.json(); }).then(j => clips = j).catch(() => holt = null);
 holeStimme();
@@ -730,13 +730,12 @@ function pruefen() {
   if (g === z) return richtig();
   /* Auch ein gutes Wort, nur nicht das gesuchte: kein Fehler */
   if ((AUCH[z] || '').split(' ').includes(g)) { const t = 'Gut geschrieben! Gesucht ist aber ein anderes Wort. Drück auf Hören.'; hinweis(t); return sag(t); }
-  if (++R.fehler === 1) Aqua.falsch(); if (!ueben.includes(z)) { ueben.push(z); merken('ueben', ueben = ueben.slice(-60)); }
+  R.fehler++; Aqua.falsch(); if (!ueben.includes(z)) { ueben.push(z); merken('ueben', ueben = ueben.slice(-60)); }
   piep(330, 0, .14); piep(262, .13, .22); $('wort').classList.remove('wackel');
-  if (R.fehler >= 2) return vormachen();
   R.marke = R.karten ? {falsch: new Set([...z].map((c, i) => c === R.stapel[R.platz[i]].c ? -1 : i).filter(i => i >= 0)), fehlt: new Set()} : vergleich(g, z);
   let t = R.w.tipp;
   if (g.toLowerCase() === z.toLowerCase()) t = g[0] !== z[0] ? 'Namenwörter beginnen mit einem großen Buchstaben.' : 'Nur der erste Buchstabe wird großgeschrieben.';
-  const tipp = () => { hinweis('Fast! ' + t); sag('Fast!', t); zeichnen(); };
+  const tipp = () => { if (R.fehler >= 2) return vormachen(); hinweis('Fast! ' + t); sag('Fast!', t); zeichnen(); };
   if (!Aqua.a.boese) tipp(); else {
     /* Der Raubfisch kommt sofort, danach geht es mit demselben Wort und dem Tipp weiter */
     R.raeuber = true; hinweis('Oh nein, das war falsch!'); zeichnen();
@@ -829,8 +828,8 @@ addEventListener('keydown', e => {
    Axolotl: 5 richtige Wörter = 1 Axolotl, jeder vierte ist ein besonderer. Zwei gesunde, große Axolotl bekommen nach 8 richtigen Wörtern ein Baby.
    Raubfische: Ein falsches Wort = Professor Knabber setzt einen hinein. Sind schon zwei große da, kommt ein Baby dazu, das beim nächsten Mal groß ist.
    Jeder große Raubfisch knabbert pro falschem Wort ein Herz ab, höchstens drei zusammen, Babys werden verschont. Richtige Wörter heilen, drei hintereinander vertreiben einen Fisch.
-   Ab 5 Raubfischen, spätestens beim 8. Besuch, fressen sie Professor Knabber auf und schwimmen satt weg. Danach hat das Kind 3 Fehler lang Ruhe. */
-const REGEL = {proAxolotl: 5, maxFische: 6, maxBisse: 3, vertreiben: 3, maxAxolotl: 24, liebe: 8, wachsen: 5, schmausAb: 5, schmausBesuch: 8, ruhe: 3};
+   Ab 5 Raubfischen, spätestens beim 8. Besuch, fressen sie Professor Knabber auf und schwimmen satt weg. Beim nächsten Fehler ist er wieder da. */
+const REGEL = {proAxolotl: 5, maxFische: 6, maxBisse: 3, vertreiben: 3, maxAxolotl: 24, liebe: 8, wachsen: 5, schmausAb: 5, schmausBesuch: 8};
 /* Name, Körper, Kiemen, Muster. Die Reihenfolge bleibt, gespeicherte Axolotl merken sich die Nummer */
 const AXOLOTL = [['Rosa', '#f7a8c4', '#e0608f'], ['Sonne', '#ffd978', '#e58b2b'], ['Lila', '#b9a5ee', '#7a55c7'], ['Schnee', '#fbeee6', '#ef7f8e'], ['Türkis', '#8fd0c0', '#2f8f86'], ['Schoko', '#a98d7c', '#5c4038'],
   ['Punkte', '#ffc2d6', '#4a9fd8', 'punkte'], ['Streifen', '#ffb36b', '#c2410c', 'streifen'], ['Gold', 'gold', '#d98a00', 'glanz'], ['Regenbogen', 'bogen', '#e0409a'], ['Sternenhimmel', '#3b3f8f', '#8f7af0', 'sterne']];
@@ -883,7 +882,7 @@ const Aqua = (() => {
   }
   function falsch() {
     a.fi.forEach(f => f.r = 0);
-    if (a.ruhe) { if (!--a.ruhe) a.zurueck = 1; } else a.boese++;
+    a.ruhe = 0; a.boese++;
     sichern();
   }
   const offen = () => a.geschenk + a.boese + a.baby > 0;
@@ -1006,7 +1005,7 @@ const Aqua = (() => {
   /* Das große Finale: Die Raubfische verschlucken Professor Knabber und schwimmen satt weg */
   function schmaus() {
     while (a.fi.length < 3) { const f = {r: 0}; a.fi.push(f); setzen('fisch', f, Math.random(), .8); }
-    a.fi = []; a.besuche = 0; a.ruhe = REGEL.ruhe; a.hut++; sichern(); groesse();
+    a.fi = []; a.besuche = 0; a.zurueck = 1; a.hut++; sichern(); groesse();
     $('oben').innerHTML = `<div class="boese">${knabber()}</div>`; const prof = $('oben').firstChild, fische = tiere.filter(t => t.art === 'fisch'), ziel = {x: .5, y: .3};
     const s1 = 'Professor Knabber beugt sich ganz weit über das Wasser. Oh oh!'; text(s1, s1); [196, 185, 174, 147].forEach((n, i) => piep(n, i * .16, .2, 'sawtooth'));
     spaeter(() => fische.forEach((f, i) => { f.zx = .5 + (i - (fische.length - 1) / 2) * .13; f.zy = .12; f.v = .4; f.wartet = 1; if (ruhig) { f.x = f.zx; f.y = .15; ort(f); } }), 1500);
